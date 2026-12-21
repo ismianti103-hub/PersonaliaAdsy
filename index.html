@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADSY 2027 - Platform Mentoring Islami</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            arabic: ['"Amiri"', 'serif']
+          },
+          colors: {
+            brand: {
+              blue: '#0093C9',
+              dark: '#006E96',
+              gold: '#F5C418',
+              emerald: '#0F6E56'
+            },
+            cream: {
+              50: '#FCFBF7',
+              100: '#F5F2EA',
+              200: '#E7E1D3'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FCFBF7;
+      color: #1F2937;
+      overflow-x: hidden;
+    }
+    .glass-nav {
+      background: rgba(252, 251, 247, 0.92);
+      backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-5 right-5 z-[80] hidden max-w-sm rounded-2xl bg-gray-900 text-white px-4 py-3 text-sm font-medium shadow-xl border border-white/10"></div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 glass-nav border-b border-cream-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button type="button" onclick="navigateTo('home')" class="flex items-center gap-3 text-left min-w-0">
+        <!-- Logo ADSY (Biru Cyan & Kuning Keemasan) -->
+        <svg class="w-10 h-10 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo ADSY">
+          <circle cx="32" cy="18" r="14" fill="#0093C9" />
+          <path d="M21 15H44M24 20H46M27 25H42" stroke="#FCFBF7" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M10 38H47C50 38 52 40 50 42L43 50C41 52 38 53 35 53H22L10 38Z" fill="#F5C418" />
+          <path d="M20 44H42M24 49H38" stroke="#FCFBF7" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight text-brand-dark">ADSY</span>
+            <span class="font-extrabold text-base sm:text-lg text-brand-gold">2027</span>
+          </div>
+          <p class="text-[11px] text-gray-500 truncate">Platform Mentoring Islami</p>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-2 shrink-0">
+        <span id="roleBadge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cream-100 text-gray-700 border border-cream-200">
+          <i class="fa-solid fa-user text-brand-blue"></i> Umum
+        </span>
+        <button type="button" onclick="navigateTo('home')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cream-100 hover:bg-cream-200 text-gray-800 transition">
+          <i class="fa-solid fa-book-open mr-1"></i> Materi
+        </button>
+        <button type="button" id="btnAttendanceNav" onclick="navigateTo('attendance')" class="hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+          <i class="fa-solid fa-clipboard-user mr-1"></i> Presensi
+        </button>
+        <button type="button" id="btnAdminNav" onclick="navigateTo('admin')" class="hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-blue hover:bg-brand-dark text-white transition">
+          <i class="fa-solid fa-shield-halved mr-1"></i> Panel Admin
+        </button>
+        <button type="button" id="btnLoginNav" onclick="openLoginModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gray-900 hover:bg-gray-800 text-white transition">
+          <i class="fa-solid fa-right-to-bracket mr-1"></i> Login
+        </button>
+        <button type="button" id="btnLogoutNav" onclick="logoutUser()" class="hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+    <!-- HOME / CATALOG VIEW -->
+    <section id="homeView" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+      <!-- Hero -->
+      <div class="rounded-3xl bg-gradient-to-br from-brand-dark via-brand-blue to-emerald-700 text-white p-6 sm:p-10 shadow-lg relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl space-y-4">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white/15 border border-white/25">
+            <i class="fa-solid fa-sparkles text-brand-gold"></i> Kurikulum A1 &amp; A2 • Relate dengan Zaman Sekarang
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight">
+            Mentoring ADSY 2027 yang Terarah, Dalil Terverifikasi, &amp; Aplikatif
+          </h1>
+          <p class="text-sm sm:text-base text-white/90 leading-relaxed">
+            Akses terbuka untuk umum membaca modul, potongan ayat Al-Qur'an, rujukan hadits berlabel kekuatan (<span class="font-semibold text-brand-gold">Kuat</span> / <span class="font-semibold">Lemah</span>), dan rencana aksi mingguan. Mentor &amp; Admin mendapatkan ruang kerja jalur A1/A2 dan Diskusi AI Mentor.
+          </p>
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <button type="button" onclick="setTrackFilter('ALL')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-gold text-gray-950 hover:brightness-105 transition">
+              Jelajahi Semua Modul
+            </button>
+            <button type="button" id="heroAiBtn" onclick="openAiDrawer()" class="hidden px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 border border-white/30 transition">
+              <i class="fa-solid fa-robot mr-1.5"></i> Buka Diskusi AI Mentor
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="bg-white rounded-2xl border border-cream-200 p-4 shadow-sm flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+          <input id="searchInput" type="text" oninput="renderModulesGrid()" placeholder="Cari judul modul, dalil, hadits, atau topik..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:border-brand-blue" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-track="ALL" onclick="setTrackFilter('ALL')" class="track-filter px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-blue text-white">Semua</button>
+          <button type="button" data-track="A1" onclick="setTrackFilter('A1')" class="track-filter px-3.5 py-2 rounded-xl text-xs font-bold bg-cream-100 text-gray-700 hover:bg-cream-200">Jalur A1</button>
+          <button type="button" data-track="A2" onclick="setTrackFilter('A2')" class="track-filter px-3.5 py-2 rounded-xl text-xs font-bold bg-cream-100 text-gray-700 hover:bg-cream-200">Jalur A2</button>
+          <select id="categoryFilter" onchange="renderModulesGrid()" class="px-3 py-2 rounded-xl text-xs font-bold bg-cream-100 text-gray-700 border border-cream-200 focus:outline-none">
+            <option value="ALL">Semua Kategori</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Modules Grid -->
+      <div id="modulesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <!-- Supporting Programs -->
+      <div class="bg-white rounded-3xl border border-cream-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-gray-900">Program Pendukung ADSY 2027</h2>
+            <p class="text-xs text-gray-500">Pelengkap kurikulum mentoring dari dokumen ADSY Team.</p>
+          </div>
+        </div>
+        <div id="supportingProgramsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- DETAIL VIEW -->
+    <section id="detailView" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-cream-200 hover:bg-cream-100 text-gray-800 transition">
+          <i class="fa-solid fa-arrow-left"></i> Kembali ke Materi
+        </button>
+        <button type="button" id="detailAiBtn" onclick="openAiDrawer(currentDetailId)" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-blue hover:bg-brand-dark text-white transition">
+          <i class="fa-solid fa-robot"></i> Diskusikan dengan AI
+        </button>
+      </div>
+      <div id="detailCard" class="bg-white rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-sm space-y-6"></div>
+    </section>
+
+    <!-- MENTOR TRACK REFERENCE PANEL (Mentor & Admin only) -->
+    <section id="mentorTrackPanel" class="hidden max-w-6xl mx-auto px-4 sm:px-6 pb-10">
+      <div class="bg-white rounded-3xl border border-cream-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-cream-200 pb-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-blue bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+              <i class="fa-solid fa-compass-drafting"></i> Ruang Kerja Mentor
+            </span>
+            <h3 class="text-lg font-extrabold text-gray-900 mt-1.5">Keterangan Materi Jalur Modul A1 &amp; A2</h3>
+            <p class="text-xs text-gray-500">Acuan cakupan materi, target pekanan, dan pemetaan modul aktif dari <em>Kurikulum Mentoring &amp; Kajian ADSY Team.xlsx</em>.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="filterMentorTrackCatalog('ALL')" id="mentorTrackBtnALL" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-blue text-white transition">Semua</button>
+            <button type="button" onclick="filterMentorTrackCatalog('A1')" id="mentorTrackBtnA1" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cream-100 text-gray-700 hover:bg-cream-200 transition">Jalur A1</button>
+            <button type="button" onclick="filterMentorTrackCatalog('A2')" id="mentorTrackBtnA2" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cream-100 text-gray-700 hover:bg-cream-200 transition">Jalur A2</button>
+          </div>
+        </div>
+        <div id="mentorTrackDetailCards" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN VIEW (Admin only) -->
+    <section id="adminView" class="hidden max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white rounded-3xl border border-cream-200 p-5 shadow-sm">
+        <div>
+          <h2 class="text-xl font-extrabold text-gray-900">Panel Admin ADSY 2027</h2>
+          <p class="text-xs text-gray-500">Kelola materi mentoring, target pekanan A1/A2, akun mentor, serta backup JSON.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="tabMonitoringBtn" onclick="switchAdminTab('monitoring')" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-blue text-white">Ringkasan &amp; Pemantauan</button>
+          <button type="button" id="tabMaterialsBtn" onclick="switchAdminTab('materials')" class="px-4 py-2 rounded-xl text-xs font-bold bg-cream-100 text-gray-700">Kelola Materi</button>
+          <button type="button" id="tabMentorsBtn" onclick="switchAdminTab('mentors')" class="px-4 py-2 rounded-xl text-xs font-bold bg-cream-100 text-gray-700">Kelola Mentor</button>
+          <button type="button" id="tabRecapBtn" onclick="switchAdminTab('recap')" class="px-4 py-2 rounded-xl text-xs font-bold bg-cream-100 text-gray-700">Rekap Presensi</button>
+          <button type="button" onclick="openSupabaseModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100">
+            <i class="fa-solid fa-database mr-1"></i> Supabase <span id="supabaseStatusDot" class="inline-block w-2 h-2 rounded-full bg-gray-400 ml-1"></span>
+          </button>
+          <button type="button" onclick="exportJson()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">
+            <i class="fa-solid fa-download mr-1"></i> Export JSON
+          </button>
+          <label class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 cursor-pointer">
+            <i class="fa-solid fa-upload mr-1"></i> Import JSON
+            <input type="file" accept=".json" onchange="importJson(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Admin Tab: Monitoring (Default) -->
+      <div id="adminMonitoringTab" class="space-y-6">
+        <!-- Roadmap Summary for Admin -->
+        <div id="adminCurriculumRoadmap" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <!-- Mentor Performance Dashboard (Admin Only) -->
+        <div id="adminMentorPerformancePanel" class="bg-white rounded-3xl border border-cream-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-cream-200 pb-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                <i class="fa-solid fa-chart-line text-emerald-600"></i> Pemantauan Kinerja Mentor
+              </span>
+              <h3 class="text-lg font-extrabold text-gray-900 mt-1.5">Ringkasan Sesi &amp; Kehadiran per Mentor</h3>
+              <p class="text-xs text-gray-500">Dihitung otomatis dari riwayat presensi: total sesi, rata-rata kehadiran peserta, dan pertemuan terakhir.</p>
+            </div>
+            <span id="adminMentorPerfCount" class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl shrink-0">0 Mentor Aktif</span>
+          </div>
+          <div id="adminMentorPerformanceList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Attendance Alerts & Follow-up (Admin Only) -->
+        <div id="adminAttendanceAlertsPanel" class="bg-white rounded-3xl border border-cream-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-cream-200 pb-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full">
+                <i class="fa-solid fa-triangle-exclamation text-rose-600"></i> Peringatan Kehadiran
+              </span>
+              <h3 class="text-lg font-extrabold text-gray-900 mt-1.5">Peserta Perlu Tindak Lanjut (Alpa &ge; 2x)</h3>
+              <p class="text-xs text-gray-500">Daftar otomatis peserta yang tercatat Alpa minimal 2 kali beserta catatan tindak lanjut dari sesi pertemuan.</p>
+            </div>
+            <span id="adminAlertCount" class="text-xs font-bold text-rose-800 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl shrink-0">0 Peserta</span>
+          </div>
+          <div id="adminAttendanceAlertsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Curriculum Progress Tracker A1 & A2 (Admin Only) -->
+        <div id="adminCurriculumProgressPanel" class="bg-white rounded-3xl border border-cream-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-cream-200 pb-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-blue bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                <i class="fa-solid fa-bars-progress text-brand-blue"></i> Pelacak Progres Kurikulum
+              </span>
+              <h3 class="text-lg font-extrabold text-gray-900 mt-1.5">Ketercapaian Materi Jalur A1 &amp; A2</h3>
+              <p class="text-xs text-gray-500">Menampilkan modul yang sudah pernah dibahas dalam presensi dan yang belum tersentuh.</p>
+            </div>
+          </div>
+          <div id="adminCurriculumProgressList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Most-Used Mentor Materials (Admin Only) -->
+        <div id="adminTopModulesPanel" class="bg-white rounded-3xl border border-cream-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-cream-200 pb-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                <i class="fa-solid fa-fire text-amber-600"></i> Analitik Khusus Admin
+              </span>
+              <h3 class="text-lg font-extrabold text-gray-900 mt-1.5">Materi yang Sering Dipakai oleh Mentor</h3>
+              <p class="text-xs text-gray-500">Rekap otomatis berdasarkan modul yang paling sering dipilih pada riwayat <strong>Presensi Kehadiran Mentoring</strong>.</p>
+            </div>
+            <span id="adminTopModulesTotalSessions" class="text-xs font-bold text-brand-dark bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl shrink-0">0 Sesi Tercatat</span>
+          </div>
+          <div id="adminTopModulesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Mentor Track Guide inside Admin View -->
+        <div id="adminMentorTrackPanel" class="bg-white rounded-3xl border border-cream-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-cream-200 pb-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-blue bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                <i class="fa-solid fa-compass-drafting"></i> Referensi Kurikulum Admin
+              </span>
+              <h3 class="text-lg font-extrabold text-gray-900 mt-1.5">Keterangan Materi Jalur Modul A1 &amp; A2</h3>
+              <p class="text-xs text-gray-500">Acuan cakupan materi, target pekanan, dan pemetaan modul aktif dari <em>Kurikulum Mentoring &amp; Kajian ADSY Team.xlsx</em>.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="filterMentorTrackCatalog('ALL')" id="adminTrackBtnALL" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-blue text-white transition">Semua</button>
+              <button type="button" onclick="filterMentorTrackCatalog('A1')" id="adminTrackBtnA1" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cream-100 text-gray-700 hover:bg-cream-200 transition">Jalur A1</button>
+              <button type="button" onclick="filterMentorTrackCatalog('A2')" id="adminTrackBtnA2" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cream-100 text-gray-700 hover:bg-cream-200 transition">Jalur A2</button>
+            </div>
+          </div>
+          <div id="adminTrackDetailCards" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- Admin Tab: Materials -->
+      <div id="adminMaterialsTab" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-white rounded-3xl border border-cream-200 p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="formTitle" class="text-base font-extrabold text-gray-900">Tambah Modul Baru</h3>
+            <button type="button" onclick="resetModuleForm()" class="text-xs font-bold text-gray-500 hover:text-gray-800">Reset</button>
+          </div>
+          <form id="moduleForm" onsubmit="handleModuleSubmit(event)" class="space-y-3">
+            <input id="editModuleId" type="hidden" value="" />
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Jalur *</label>
+                <select id="modTrack" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:border-brand-blue">
+                  <option value="A1">Jalur A1</option>
+                  <option value="A2">Jalur A2</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Pekan *</label>
+                <input id="modWeek" type="text" required placeholder="Pekan 1-2" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:border-brand-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Kategori *</label>
+                <input id="modCategory" type="text" required placeholder="Keagamaan (Aqidah)" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:border-brand-blue" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Judul Modul *</label>
+              <input id="modTitle" type="text" required placeholder="Contoh: Syahadatain & Integritas" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Ringkasan Inti *</label>
+              <textarea id="modSummary" rows="3" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Potongan Ayat (Arab)</label>
+              <input id="modAyatArab" type="text" dir="rtl" placeholder="فَاعْلَمْ أَنَّهُ لَا إِلَٰهَ إِلَّا اللَّهُ" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-lg font-arabic" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Dalil Al-Qur'an *</label>
+              <input id="modDalil" type="text" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm" />
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-gray-700">Rujukan Hadits &amp; Status Kekuatan</label>
+                <button type="button" onclick="addHadithInput()" class="text-xs font-bold text-brand-blue">+ Tambah Hadits</button>
+              </div>
+              <div id="hadithInputs" class="space-y-2"></div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Relasi Zaman Sekarang *</label>
+              <textarea id="modContext" rows="2" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Detail Penjabaran Keseharian (Lingkungan Sekitar)</label>
+              <textarea id="modDaily" rows="2" placeholder="Contoh nyata di keluarga, tetangga, kampus, atau tempat kerja..." class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm"></textarea>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-gray-700">Checklist Action Plan</label>
+                <button type="button" onclick="addActionInput()" class="text-xs font-bold text-brand-blue">+ Tambah Aksi</button>
+              </div>
+              <div id="actionInputs" class="space-y-2"></div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Pertanyaan Refleksi *</label>
+              <input id="modReflection" type="text" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-brand-blue hover:bg-brand-dark text-white transition">
+              Simpan Modul
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-3xl border border-cream-200 p-6 shadow-sm space-y-3">
+          <h3 class="text-base font-extrabold text-gray-900">Daftar Modul Tersimpan (<span id="adminModuleCount">0</span>)</h3>
+          <div id="adminModulesList" class="space-y-3 max-h-[760px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Admin Tab: Mentors -->
+      <div id="adminMentorsTab" class="hidden grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-cream-200 p-6 shadow-sm space-y-4">
+          <h3 class="text-base font-extrabold text-gray-900">Tambah Akun Mentor</h3>
+          <form id="mentorForm" onsubmit="handleMentorSubmit(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Nama Mentor *</label>
+              <input id="mentorName" type="text" required placeholder="Ustadz / Kak ..." class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Email Login *</label>
+              <input id="mentorEmail" type="email" required placeholder="mentor.baru@adsy.id" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Password *</label>
+              <input id="mentorPassword" type="text" required value="mentor123" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Jalur Ampuan</label>
+              <select id="mentorTrack" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm">
+                <option value="A1 & A2">A1 &amp; A2</option>
+                <option value="A1">A1</option>
+                <option value="A2">A2</option>
+              </select>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-brand-blue hover:bg-brand-dark text-white transition">
+              Simpan Mentor
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-cream-200 p-6 shadow-sm space-y-4">
+          <div id="mentorTrackGuideBox" class="bg-cream-50 border border-cream-200 rounded-2xl p-4 space-y-2.5 text-xs text-gray-700"></div>
+          <div id="adminMentorsList" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Admin Tab: Recap Attendance -->
+      <div id="adminRecapTab" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-cream-200 pb-3">
+            <div>
+              <h3 class="text-lg font-extrabold text-gray-900">Rekapitulasi Presensi Seluruh Mentor</h3>
+              <p class="text-xs text-gray-500">Pantau, saring, cetak laporan, dan unduh rekap kehadiran dalam format CSV langsung dari Panel Admin.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="printAdminRecapReport()" class="px-4 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold transition">
+                <i class="fa-solid fa-print mr-1.5"></i> Cetak / PDF
+              </button>
+              <button type="button" onclick="exportAttendanceCsv()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                <i class="fa-solid fa-file-csv mr-1.5"></i> Export CSV Rekap
+              </button>
+            </div>
+          </div>
+          <!-- Filter Rekap Admin -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-cream-50 border border-cream-200 rounded-2xl p-3">
+            <select id="adminRecapFilterTrack" onchange="renderAdminRecapTab()" class="px-3 py-2 rounded-xl bg-white border border-cream-200 text-xs font-semibold">
+              <option value="ALL">Semua Jalur</option>
+              <option value="A1">Jalur A1</option>
+              <option value="A2">Jalur A2</option>
+            </select>
+            <input id="adminRecapFilterMentor" type="text" oninput="renderAdminRecapTab()" placeholder="Cari nama mentor..." class="px-3 py-2 rounded-xl bg-white border border-cream-200 text-xs" />
+            <input id="adminRecapFilterStart" type="date" onchange="renderAdminRecapTab()" title="Dari tanggal" class="px-3 py-2 rounded-xl bg-white border border-cream-200 text-xs" />
+            <input id="adminRecapFilterEnd" type="date" onchange="renderAdminRecapTab()" title="Sampai tanggal" class="px-3 py-2 rounded-xl bg-white border border-cream-200 text-xs" />
+          </div>
+          <div id="adminRecapSummaryStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <div id="adminRecapTableWrapper" class="overflow-x-auto rounded-2xl border border-cream-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-cream-100 text-gray-700 font-bold">
+                <tr>
+                  <th class="p-3 border-b border-cream-200">Tanggal</th>
+                  <th class="p-3 border-b border-cream-200">Jalur</th>
+                  <th class="p-3 border-b border-cream-200">Mentor</th>
+                  <th class="p-3 border-b border-cream-200">Materi</th>
+                  <th class="p-3 border-b border-cream-200 text-center">H / I / S / A</th>
+                  <th class="p-3 border-b border-cream-200">Tindak Lanjut</th>
+                </tr>
+              </thead>
+              <tbody id="adminRecapTableBody" class="divide-y divide-cream-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTENDANCE VIEW (Admin & Mentor only) -->
+    <section id="attendanceView" class="hidden max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div class="bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+            <i class="fa-solid fa-clipboard-check"></i> Khusus Admin &amp; Mentor
+          </span>
+          <h2 class="text-xl font-extrabold text-gray-900 mt-1.5">Presensi Kehadiran Mentoring</h2>
+          <p class="text-xs text-gray-500">Catat kehadiran peserta saat pertemuan halaqah berlangsung dan pantau riwayat pertemuan.</p>
+        </div>
+        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cream-100 hover:bg-cream-200 text-gray-800 transition shrink-0">
+          <i class="fa-solid fa-arrow-left"></i> Kembali ke Materi
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Form Presensi Sesi -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <h3 class="text-base font-extrabold text-gray-900">Catat Sesi Pertemuan</h3>
+          <form id="attendanceForm" onsubmit="handleAttendanceSubmit(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Tanggal *</label>
+                <input id="attDate" type="date" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Jalur *</label>
+                <select id="attTrack" onchange="populateAttendanceModules()" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm">
+                  <option value="A1">Jalur A1</option>
+                  <option value="A2">Jalur A2</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Mentor Pengampu *</label>
+                <input id="attMentorName" type="text" required placeholder="Nama mentor pengampu" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm text-gray-800 focus:outline-none focus:border-brand-blue" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Materi / Modul Pertemuan *</label>
+              <select id="attModule" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Catatan Sesi (Opsional)</label>
+              <input id="attNotes" type="text" placeholder="Contoh: Diskusi berjalan aktif, lanjut kultum pekan depan" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Tindak Lanjut / Kendala (Khusus Admin &amp; Mentor)</label>
+              <input id="attFollowUp" type="text" placeholder="Contoh: Hubungi peserta yang alpa / jadwal pekan depan digeser" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm" />
+            </div>
+
+            <div class="space-y-2.5 pt-2 border-t border-cream-200">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-xs font-extrabold text-gray-800">Daftar Peserta Mentoring</label>
+                <div class="flex gap-1.5">
+                  <input id="newParticipantName" type="text" placeholder="Tambah nama peserta..." class="px-3 py-1.5 rounded-xl bg-cream-50 border border-cream-200 text-xs" />
+                  <button type="button" onclick="addAttendanceParticipant()" class="px-3 py-1.5 rounded-xl bg-brand-blue hover:bg-brand-dark text-white text-xs font-bold transition">
+                    + Tambah
+                  </button>
+                </div>
+              </div>
+              <div id="attendanceChecklist" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+              <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Presensi Sesi
+            </button>
+          </form>
+        </div>
+
+        <!-- Riwayat Presensi -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-gray-900">Riwayat Presensi (<span id="attendanceHistoryCount">0</span>)</h3>
+            <button type="button" id="btnExportAttendanceCsv" onclick="exportAttendanceCsv()" class="hidden px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition">
+              <i class="fa-solid fa-file-csv mr-1"></i> Export CSV
+            </button>
+          </div>
+          <!-- Filter Riwayat Presensi -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-cream-50 border border-cream-200 rounded-2xl p-3">
+            <select id="attFilterTrack" onchange="renderAttendanceHistory()" class="px-2.5 py-1.5 rounded-xl bg-white border border-cream-200 text-xs font-semibold">
+              <option value="ALL">Semua Jalur</option>
+              <option value="A1">Jalur A1</option>
+              <option value="A2">Jalur A2</option>
+            </select>
+            <input id="attFilterMentor" type="text" oninput="renderAttendanceHistory()" placeholder="Cari nama mentor..." class="px-2.5 py-1.5 rounded-xl bg-white border border-cream-200 text-xs" />
+            <input id="attFilterStart" type="date" onchange="renderAttendanceHistory()" title="Dari tanggal" class="px-2.5 py-1.5 rounded-xl bg-white border border-cream-200 text-xs" />
+            <input id="attFilterEnd" type="date" onchange="renderAttendanceHistory()" title="Sampai tanggal" class="px-2.5 py-1.5 rounded-xl bg-white border border-cream-200 text-xs" />
+          </div>
+          <div id="attendanceHistoryList" class="space-y-3 max-h-[600px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating AI Button (Mentor & Admin only) -->
+  <button type="button" id="aiFloatingBtn" onclick="openAiDrawer()" class="hidden fixed bottom-20 right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-brand-blue hover:bg-brand-dark text-white font-bold text-sm shadow-xl transition">
+    <i class="fa-solid fa-robot text-brand-gold"></i>
+    <span>Diskusi AI Mentor</span>
+  </button>
+
+  <!-- AI Drawer -->
+  <aside id="aiDrawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-cream-50 border-l border-cream-200 shadow-2xl translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 bg-white border-b border-cream-200 flex items-center justify-between gap-2">
+      <div>
+        <h3 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
+          <i class="fa-solid fa-robot text-brand-blue"></i> Diskusi AI Mentor ADSY
+        </h3>
+        <div class="flex items-center gap-1.5 mt-0.5">
+          <p class="text-[11px] text-gray-500">Pendamping halaqah berbasis kurikulum A1 &amp; A2</p>
+          <span id="aiModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Mode Cerdas Lokal</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="openApiKeyModal()" title="Pengaturan API Key" class="p-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-gray-700 text-xs">
+          <i class="fa-solid fa-key"></i>
+        </button>
+        <button type="button" onclick="closeAiDrawer()" class="p-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-gray-700 text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="aiRoadmapStrip" class="px-4 py-2.5 bg-white border-b border-cream-200 text-[11px] text-gray-700 space-y-1.5"></div>
+    <div id="aiTrackSwitcher" class="px-4 py-2 bg-cream-50 border-b border-cream-200 flex items-center gap-2 text-[11px]">
+      <span class="font-bold text-gray-600">Fokus Jalur:</span>
+      <button type="button" onclick="setAiTrackContext('ALL')" id="aiTrackChipALL" class="px-2.5 py-0.5 rounded-full font-bold bg-brand-blue text-white">A1 &amp; A2</button>
+      <button type="button" onclick="setAiTrackContext('A1')" id="aiTrackChipA1" class="px-2.5 py-0.5 rounded-full font-bold bg-white border border-cream-200 text-gray-700">A1</button>
+      <button type="button" onclick="setAiTrackContext('A2')" id="aiTrackChipA2" class="px-2.5 py-0.5 rounded-full font-bold bg-white border border-cream-200 text-gray-700">A2</button>
+    </div>
+
+    <div id="aiMessages" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+    <form onsubmit="handleAiSend(event)" class="p-3 bg-white border-t border-cream-200 flex gap-2">
+      <input id="aiInput" type="text" required placeholder="Tanya pemantik diskusi, target pekanan, atau dalil..." class="flex-1 px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:border-brand-blue" />
+      <button type="submit" class="px-4 py-2 rounded-xl bg-brand-blue hover:bg-brand-dark text-white text-sm font-bold">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </form>
+  </aside>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-gray-900">Login ADSY 2027</h3>
+        <button type="button" onclick="closeLoginModal()" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-xs text-gray-500">Pengguna umum tidak perlu login. Login khusus <strong>Mentor</strong> (akses Diskusi AI &amp; Keterangan Jalur) atau <strong>Admin</strong> (CRUD penuh).</p>
+      <form onsubmit="handleLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Email</label>
+          <input id="loginEmail" type="email" required placeholder="mentor@adsy.id atau admin@adsy.id" class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Password</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-brand-blue hover:bg-brand-dark text-white">Masuk</button>
+      </form>
+      <div class="bg-cream-50 border border-cream-200 rounded-2xl p-3 text-[11px] text-gray-600 space-y-1">
+        <div class="font-bold text-gray-800">Akun Demo:</div>
+        <div>Admin: <code>admin@adsy.id</code> / <code>admin123</code></div>
+        <div>Mentor: <code>mentor@adsy.id</code> / <code>mentor123</code></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Key Modal -->
+  <div id="apiKeyModal" class="fixed inset-0 z-[60] hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-gray-900">Pengaturan Gemini API Key</h3>
+        <button type="button" onclick="closeApiKeyModal()" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-xs text-gray-500">Jika dikosongkan, Diskusi AI Mentor tetap berjalan menggunakan mode cerdas lokal berbasis kurikulum ADSY 2027.</p>
+      <input id="geminiApiKeyInput" type="password" placeholder="AIza..." class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-cream-100 text-gray-700">Batal</button>
+        <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-blue text-white">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase Config Modal (Admin) -->
+  <div id="supabaseModal" class="fixed inset-0 z-[60] hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-gray-900 flex items-center gap-2">
+          <i class="fa-solid fa-database text-indigo-600"></i> Koneksi Supabase Database
+        </h3>
+        <button type="button" onclick="closeSupabaseModal()" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="supabaseStatusBanner" class="rounded-2xl bg-cream-50 border border-cream-200 p-3 text-xs text-gray-700">
+        Status: <strong>Mode Lokal (localStorage)</strong>. Masukkan <em>Project URL</em> dan <em>Anon Key</em> dari dashboard Supabase → Settings → API.
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Supabase Project URL</label>
+          <input id="sbUrlInput" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Supabase Anon Public Key</label>
+          <input id="sbKeyInput" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button type="button" onclick="disconnectSupabase()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+          Putuskan
+        </button>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="pushLocalToSupabase()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">
+            Upload Data Lokal
+          </button>
+          <button type="button" onclick="syncFromSupabase()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">
+            Sync dari Cloud
+          </button>
+          <button type="button" onclick="saveAndConnectSupabase()" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white">
+            Simpan &amp; Hubungkan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      MODULES: 'adsy_2027_modules_v3',
+      MENTORS: 'adsy_2027_mentors_v1',
+      USER: 'adsy_2027_user_v1',
+      CHECKLIST: 'adsy_2027_checklist_v1',
+      API_KEY: 'adsy_2027_gemini_key_v1',
+      ATTENDANCE: 'adsy_2027_attendance_v1',
+      PARTICIPANTS: 'adsy_2027_participants_v1',
+      SB_URL: 'adsy_2027_supabase_url_v1',
+      SB_KEY: 'adsy_2027_supabase_key_v1'
+    };
+    const DEFAULT_SUPABASE_URL = 'https://cwwvtdpygbdfyvunippk.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable_AC2AipWrwhH0yOBt-mf5_A_MVTX5Rci';
+    let supabaseClient = null;
+
+    const DEFAULT_PARTICIPANTS = ['Ahmad Fauzi', 'Budi Santoso', 'Citra Dewi', 'Dimas Pratama'];
+
+    const SUPPORTING_PROGRAMS = [
+      'Kultum Pekanan',
+      'Hafalan Hadits Arbain',
+      'Olahraga Rutin ≥30 Menit',
+      'Tadabbur Al-Qur’an',
+      'Bakti Sosial & Masjid'
+    ];
+
+    const CURRICULUM_TRACK_TARGETS = {
+      A1: {
+        code: 'A1',
+        label: 'Jalur A1 (Fondasi & Karakter Dasar)',
+        targetWeeks: '20 Pekan',
+        scope: 'Aqidah dasar, etika kerja, literasi digital, olahraga rutin ≥30 menit/hari, & hafalan Arbain 1–10.',
+        highlight: 'Fokus: Aqidah dasar, etika kerja, literasi digital, olahraga rutin >=30 menit/hari, & hafalan Arbain 1–10.',
+        mentorNotes: 'Pastikan setiap pekan ada evaluasi tilawah minimal 2 halaman/hari dan 1 aksi nyata 7 hari.'
+      },
+      A2: {
+        code: 'A2',
+        label: 'Jalur A2 (Pendalaman & Kepemimpinan)',
+        targetWeeks: '36 Pekan',
+        scope: 'Tadabbur surat pilihan, musthalah hadits, muamalah/fiqih, qiyamul lail ≥2x/pekan, & hafalan Arbain 11–25.',
+        highlight: 'Fokus: Tadabbur surat pilihan, musthalah hadits, muamalah/fiqih, qiyamul lail >=2x/pekan, & hafalan Arbain 11–25.',
+        mentorNotes: 'Dorong peserta mengaitkan tadabbur dengan integritas profesi, manajemen janji, dan ketahanan mental.'
+      }
+    };
+
+    const DEFAULT_MODULES = [
+      {
+        id: 'a1-01',
+        track: 'A1',
+        week: 'Pekan 1-2',
+        category: 'Keagamaan (Aqidah)',
+        title: 'Syahadatain: Komitmen & Integritas di Era Kerja',
+        summary: 'Syahadatain bukan sekadar kalimat ikrar, melainkan fondasi integritas hidup yang membebaskan manusia dari ketergantungan pada validasi semu dan mendorong profesionalisme yang jujur.',
+        key_points: [
+          'Dimensi Ikrar, Pembenaran Hati, dan Realisasi Amal: Syahadat tidak berhenti di lisan, melainkan terlihat dari kejujuran saat tidak diawasi.',
+          'Pembebasan dari "Tuhan-Tuhan" Modern: Menolak menjadikan uang, validasi atasan, atau algoritma media sosial sebagai penentu harga diri.',
+          'Standar Ittiba’ dalam Profesi: Bekerja dengan teliti, profesional, dan menolak segala bentuk kecurangan administratif.'
+        ],
+        ayat_arab: 'فَاعْلَمْ أَنَّهُ لَا إِلَٰهَ إِلَّا اللَّهُ وَاسْتَغْفِرْ لِذَنْبِكَ',
+        dalil: "QS. Muhammad (47): 19 — 'Maka ketahuilah, bahwa sesungguhnya tidak ada Tuhan (yang patut disembah) melainkan Allah...'",
+        modern_context: 'Ujian loyalitas di era target dan tekanan: berani menolak manipulasi data, suap/gratifikasi, atau budaya saling menjatuhkan demi naik jabatan.',
+        daily_application: 'Di lingkungan kerja atau organisasi: hadir tepat waktu tanpa menitip absen, melaporkan anggaran apa adanya meski ada celah mark-up, serta berani menolak permintaan yang melanggar etika walaupun dari senior.',
+        hadiths: [
+          { narrator: 'HR. Bukhari & Muslim', summary: 'Setiap amal tergantung pada niatnya (Muttafaq Alayh).', strength: 'Kuat', grade: "Muttafaq 'Alayh (Shahih)" }
+        ],
+        action_plan: [
+          'Audit 1 keputusan kerja/kuliah pekan ini dengan parameter ridha Allah',
+          'Hapus atau mute akun/konten yang memicu kompromi nilai'
+        ],
+        reflection: 'Di bagian mana dari rutinitas harianmu ikrar syahadat paling sering diuji?'
+      },
+      {
+        id: 'a1-02',
+        track: 'A1',
+        week: 'Pekan 3-4',
+        category: 'Keagamaan (Aqidah)',
+        title: "Ma'rifatullah: Mengenal Allah di Tengah Burnout & FOMO",
+        summary: 'Mengenal Allah (Ma’rifatullah) bukan sekadar menghafal nama dan sifat-Nya secara teoritis, melainkan menghadirkan kesadaran penuh bahwa Allah Maha Melihat, Maha Mengetahui, dan Maha Mencukupi setiap hamba-Nya. Di era digital yang memicu perbandingan sosial tiada henti (FOMO) dan kelelahan mental (burnout), Ma’rifatullah berfungsi sebagai jangkar ketenangan. Hati yang dekat dengan Allah tidak mudah goyah saat rencana meleset, karena ia yakin tidak ada satu pun ikhtiar jujur yang sia-sia di sisi-Nya.',
+        key_points: [
+          'Muraqabatullah (Merasa Diawasi): Menjaga kualitas ibadah dan pekerjaan baik saat ramai maupun saat sendirian.',
+          'Tawakkal vs Pasrah: Berusaha semaksimal mungkin secara profesional lalu menyerahkan hasil akhir sepenuhnya kepada Allah.',
+          'Terapi Anti-FOMO: Menyadari bahwa setiap orang memiliki garis waktu dan jatah rezeki masing-masing yang sudah ditetapkan dengan adil.'
+        ],
+        ayat_arab: 'وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ ۚ وَاللَّهُ بِمَا تَعْمَلُونَ بَصِيرٌ',
+        dalil: "QS. Al-Hadid (57): 4 — 'Dan Dia bersama kamu di mana saja kamu berada.'",
+        modern_context: 'Mengurangi kecemasan akibat perbandingan gaji, pencapaian rekan sebaya, dan algoritma media sosial yang menuntut serba cepat.',
+        daily_application: 'Di rumah dan pergaulan sekitar: tidak memaksakan gaya hidup demi pujian tetangga/teman, tetap tenang saat rencana belum berjalan sesuai target, serta menjaga adab meski sedang sendirian di kamar.',
+        hadiths: [
+          { narrator: 'HR. Bukhari & Muslim', summary: 'Hadits Qudsi: Aku sesuai persangkaan hamba-Ku kepada-Ku.', strength: 'Kuat', grade: "Muttafaq 'Alayh" },
+          { narrator: 'HR. Tirmidzi', summary: 'Jagalah Allah, niscaya Allah menjagamu.', strength: 'Kuat', grade: 'Hasan Shahih' }
+        ],
+        action_plan: [
+          'Terapkan jeda 15 menit tanpa gawai sebelum tidur untuk dzikir/muhasabah',
+          'Gunakan 1 Asmaul Husna dalam doa harian'
+        ],
+        reflection: 'Apa berhala modern yang paling menyita energimu bulan ini?'
+      },
+      {
+        id: 'a2-01',
+        track: 'A2',
+        week: 'Pekan 3',
+        category: 'Keagamaan (Tadabbur)',
+        title: 'Orientasi Kehidupan (QS. Al-Mulk): Fokus pada Kualitas Dampak',
+        summary: 'QS. Al-Mulk membuka kesadaran kita bahwa hidup dan mati diciptakan Allah untuk menguji siapa yang paling baik amalnya (ahsanu ‘amala), bukan sekadar siapa yang paling banyak atau paling sibuk. Dalam konteks karier, bisnis, maupun dakwah, ayat ini mengajak kita mengevaluasi ulang orientasi: apakah kita bekerja hanya untuk mengejar angka jangka pendek, atau juga memastikan bahwa setiap proyek meninggalkan manfaat yang berkelanjutan dan diridhai Allah.',
+        key_points: [
+          'Ahsanu ‘Amala (Kualitas Terbaik): Mengutamakan keikhlasan niat dan kesesuaian cara dengan tuntunan syariat.',
+          'Kesadaran Fana: Memahami bahwa jabatan, aset, dan popularitas bersifat sementara sehingga tidak pantas dikejar dengan cara yang zalim.',
+          'Audit Dampak: Mengukur keberhasilan pekanan bukan hanya dari daftar tugas selesai, tetapi dari nilai kebaikan yang dirasakan orang lain.'
+        ],
+        ayat_arab: 'لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا ۚ وَهُوَ الْعَزِيزُ الْغَفُورُ',
+        dalil: "QS. Al-Mulk (67): 2 — '...untuk menguji kamu, siapa di antara kamu yang lebih baik amalnya.'",
+        modern_context: 'Menggeser fokus dari sekadar sibuk dan tampil sibuk menjadi bekerja berkualitas, terarah, dan berdampak.',
+        daily_application: 'Di kantor maupun keluarga: menyelesaikan pekerjaan hingga tuntas (bukan asal gugur kewajiban), mendengarkan orang tua dengan penuh perhatian, dan memilih proyek yang memberi manfaat nyata bagi masyarakat sekitar.',
+        hadiths: [
+          { narrator: 'HR. Bukhari', summary: 'Jadilah engkau di dunia seperti orang asing atau pengembara.', strength: 'Kuat', grade: 'Shahih' }
+        ],
+        action_plan: [
+          'Biasakan tilawah/tadabbur Al-Mulk sebelum tidur',
+          'Evaluasi 1 proyek kerja dari sisi nilai manfaat jangka panjang'
+        ],
+        reflection: 'Jika target angka diabaikan sejenak, dampak apa yang ingin tetap kamu tinggalkan?'
+      },
+      {
+        id: 'a2-02',
+        track: 'A2',
+        week: 'Pekan 8',
+        category: 'Keagamaan (Akhlak & Muamalah)',
+        title: "Komitmen pada Janji (QS. Al-Ma'arij): Kredibilitas Jangka Panjang",
+        summary: 'QS. Al-Ma’arij menegaskan bahwa salah satu ciri utama seorang mukmin yang kokoh adalah kemampuannya menjaga amanah dan menepati janji. Di era kolaborasi modern, kepercayaan (trust) adalah mata uang paling mahal. Sekali seseorang terbiasa mengingkari janji kecil, terlambat tanpa kabar, atau mengabaikan kontrak, maka reputasi profesional dan dakwahnya akan runtuh perlahan.',
+        key_points: [
+          'Amanah Besar & Kecil: Tidak meremehkan janji lisan seperti jam pertemuan atau pengembalian pinjaman.',
+          'Manajemen Ekspektasi: Lebih baik jujur di awal tentang keterbatasan waktu daripada memberi janji manis lalu ingkar.',
+          'Tanggung Jawab Pasca-Kesalahan: Berani meminta maaf dan memberi solusi konkret bila terjadi kendala di luar dugaan.'
+        ],
+        ayat_arab: 'وَالَّذِينَ هُمْ لِأَمَانَاتِهِمْ وَعَهْدِهِمْ رَاعُونَ',
+        dalil: "QS. Al-Ma'arij (70): 32 — 'Dan orang-orang yang memelihara amanat-amanat dan janjinya.'",
+        modern_context: 'Etika revisi jadwal, transparansi batas kemampuan, dan tanggung jawab pasca-kesalahan di tim kerja.',
+        daily_application: 'Dalam keseharian bermasyarakat: datang tepat waktu saat diundang rapat RT/komunitas, segera mengabari bila berhalangan, dan mengembalikan barang pinjaman atau utang kecil sesuai waktu yang disepakati.',
+        hadiths: [
+          { narrator: 'HR. Bukhari & Muslim', summary: 'Tanda kemunafikan praktis: mengingkari janji & berkhianat saat dipercaya.', strength: 'Kuat', grade: "Muttafaq 'Alayh" }
+        ],
+        action_plan: [
+          'Catat semua janji/komitmen lisan agar tidak terlewat',
+          'Konfirmasi ulang perubahan tenggat minimal 24 jam sebelumnya'
+        ],
+        reflection: 'Komitmen mana yang paling sering kamu tunda atau kompromikan?'
+      },
+      {
+        id: 'a1-03',
+        track: 'A1',
+        week: 'Pekan 5-6',
+        category: 'Keagamaan (Akhlak & Sirah)',
+        title: "Ma'rifatul Rasul: Standar Kepemimpinan & Etika Profesional",
+        summary: 'Rasulullah SAW bukan hanya penyampai wahyu, tetapi juga teladan paripurna dalam kepemimpinan, manajemen konflik, dan etika bermuamalah. Empat sifat kenabian—Shiddiq (jujur), Amanah (terpercaya), Tabligh (komunikatif & transparan), dan Fathonah (cerdas & solutif)—merupakan standar kompetensi kepemimpinan yang sangat relevan untuk diterapkan di ruang rapat, organisasi, maupun keluarga.',
+        key_points: [
+          'Shiddiq & Amanah: Membangun budaya kerja jujur dan bebas manipulasi.',
+          'Tabligh: Menyampaikan arahan atau kritik dengan bahasa yang jelas, santun, dan tidak merendahkan.',
+          'Fathonah: Mampu membaca situasi dengan jernih serta menawarkan solusi yang adil bagi semua pihak.'
+        ],
+        ayat_arab: 'لَقَدْ كَانَ لَكُمْ فِي رَسُولِ اللَّهِ أُسْوَةٌ حَسَنَةٌ',
+        dalil: "QS. Al-Ahzab (33): 21 — 'Sungguh, telah ada pada (diri) Rasulullah itu suri teladan yang baik bagimu...'",
+        modern_context: 'Cara memberi feedback yang tegas namun beradab, menepati tenggat, dan menjaga kepercayaan tim/klien.',
+        daily_application: 'Di lingkungan sekitar: menyapa rekan dan satpam/petugas kebersihan dengan ramah, menyelesaikan salah paham lewat tabayyun langsung (bukan sindiran di status), dan menjadi penengah yang adil dalam diskusi tim.',
+        hadiths: [
+          { narrator: 'HR. Bukhari & Muslim', summary: 'Perumpamaan petunjuk dan ilmu yang dibawa Rasulullah SAW seperti hujan yang menghidupkan bumi.', strength: 'Kuat', grade: "Muttafaq 'Alayh" }
+        ],
+        action_plan: [
+          'Terapkan prinsip tepat waktu & transparan pada minimal 2 agenda tim',
+          'Siapkan 1 poin sirah kepemimpinan untuk kultum pekanan'
+        ],
+        reflection: 'Sifat Rasul mana yang paling perlu kamu latih di timmu sekarang?'
+      },
+      {
+        id: 'a1-04',
+        track: 'A1',
+        week: 'Pekan 15',
+        category: 'Kepemimpinan & Literasi',
+        title: 'Ghazwul Fikr & Kecerdasan Literasi Digital',
+        summary: 'Perang pemikiran (Ghazwul Fikr) hari ini tidak lagi tampil dalam bentuk serangan fisik, melainkan melalui arus informasi, narasi pop-culture, dan algoritma media sosial yang perlahan menggeser standar kebenaran seorang muslim. Tanpa literasi digital yang kuat dan prinsip tabayyun dari QS. Al-Hujurat ayat 6, kita mudah terbawa emosi oleh judul provokatif, hoaks, atau normalisasi nilai yang bertentangan dengan Islam.',
+        key_points: [
+          'Prinsip Tabayyun: Menunda kesimpulan dan memeriksa keaslian sumber sebelum bereaksi atau menyebarkan berita.',
+          'Mengenali Framing & Bias: Membedakan antara fakta objektif dengan opini yang sengaja memancing kemarahan (rage-bait).',
+          'Jejak Digital Beradab: Menjadikan media sosial sebagai ladang kebaikan, bukan ruang ghibah massal.'
+        ],
+        ayat_arab: 'إِن جَاءَكُمْ فَاسِقٌ بِنَبَإٍ فَتَبَيَّنُوا',
+        dalil: "QS. Al-Hujurat (49): 6 — 'Jika datang kepadamu orang fasik membawa suatu berita, maka periksalah dengan teliti...'",
+        modern_context: 'Verifikasi sumber sebelum share, mengenali clickbait/rage-bait, dan menjaga etika komentar di ruang publik.',
+        daily_application: 'Di grup WhatsApp keluarga atau RT: menahan diri untuk tidak meneruskan pesan berantai yang belum jelas sumbernya, mengingatkan kerabat dengan santun, dan tidak ikut menghakimi berita viral sebelum fakta lengkap.',
+        hadiths: [
+          { narrator: 'HR. Muslim', summary: 'Cukuplah seseorang disebut berdosa jika ia menyampaikan semua yang ia dengar.', strength: 'Kuat', grade: 'Shahih' }
+        ],
+        action_plan: [
+          'Cek fakta minimal 2 sumber sebelum membagikan isu sensitif',
+          'Kurasi ulang feed agar seimbang antara edukasi dan dakwah'
+        ],
+        reflection: 'Informasi apa yang pernah kamu percayai terlalu cepat tanpa verifikasi?'
+      },
+      {
+        id: 'a1-05',
+        track: 'A1',
+        week: 'Pekan 18-19',
+        category: 'Keorganisasian & Diri',
+        title: '10 Muwashofat Muslim: Roadmap Tumbuh Seimbang',
+        summary: 'Seorang muslim yang tangguh perlu bertumbuh secara utuh, tidak timpang di satu sisi saja. 10 Muwashofat Muslim (Salimul Aqidah, Shahihul Ibadah, Matinul Khuluq, Qawiyyul Jism, Mutsaqqoful Fikr, Mujahadatun Linafsihi, Harishun ‘Ala Waqtihi, Munazhzhamun Fi Syu’unihi, Qadirun ‘Alal Kasbi, dan Nafi’un Lighairihi) menjadi peta jalan lengkap agar kita sehat secara spiritual, intelektual, fisik, maupun finansial.',
+        key_points: [
+          'Keseimbangan Jasmani & Rohani: Menjaga ibadah sekaligus disiplin olahraga minimal 30 menit sehari.',
+          'Kemandirian & Kerapian: Mengatur waktu, keuangan, dan tugas pribadi secara terstruktur (Munazhzhamun).',
+          'Berorientasi Manfaat: Keberhasilan pribadi harus bermuara pada kontribusi bagi keluarga dan masyarakat.'
+        ],
+        ayat_arab: 'وَابْتَغِ فِيمَا آتَاكَ اللَّهُ الدَّارَ الْآخِرَةَ ۖ وَلَا تَنسَ نَصِيبَكَ مِنَ الدُّنْيَا',
+        dalil: "QS. Al-Qashash (28): 77 — 'Dan carilah pada apa yang telah dianugerahkan Allah kepadamu (kebahagiaan) negeri akhirat...'",
+        modern_context: 'Menghindari ketimpangan rajin kajian tetapi abai kesehatan fisik (target olahraga >=30 menit/hari) atau pengelolaan finansial.',
+        daily_application: 'Di keseharian rumah tangga: rutin jalan pagi atau olahraga ringan bersama keluarga, merapikan jadwal harian agar tidak sering begadang tanpa perlu, serta menyisihkan dana darurat dari penghasilan.',
+        hadiths: [
+          { narrator: 'HR. Muslim', summary: 'Mukmin yang kuat lebih baik dan lebih dicintai Allah daripada mukmin yang lemah.', strength: 'Kuat', grade: 'Shahih' }
+        ],
+        action_plan: [
+          'Olahraga rutin minimal 30 menit/hari sesuai indikator A1',
+          'Tetapkan 1 target kemandirian/finansial dan 1 kontribusi sosial'
+        ],
+        reflection: 'Dari 10 muwashofat, aspek mana yang paling tertinggal 30 hari ke depan?'
+      },
+      {
+        id: 'a2-03',
+        track: 'A2',
+        week: 'Pekan 14 & 22',
+        category: 'Ibadah & Tazkiyah',
+        title: 'Qiyamul Lail & Muhasabah Diri: Reset Batin Mingguan',
+        summary: 'Di tengah kebisingan notifikasi, target pekerjaan, dan ekspektasi sosial, jiwa manusia membutuhkan ruang hening untuk kembali jernih. Qiyamul lail (QS. Al-Muzzammil) menjadi momen penguatan mental terbaik di sepertiga malam, sementara muhasabah (QS. Al-Qiyamah) melatih kita jujur mengakui kelemahan diri sebelum diperiksa di akhirat.',
+        key_points: [
+          'Penguatan Mental Malam: Shalat malam melatih ketenangan, ketajaman fokus, dan ketahanan menghadapi tekanan siang hari.',
+          'Muhasabah Tanpa Menyalahkan Diri Berlebihan: Mengevaluasi kesalahan dengan orientasi perbaikan konkret (taubat & rencana aksi).',
+          'Konsistensi Bertahap: Memulai dari 2 rakaat + witir minimal 2x sepekan lebih baik daripada target besar yang tidak terjaga.'
+        ],
+        ayat_arab: 'إِنَّ نَاشِئَةَ اللَّيْلِ هِيَ أَشَدُّ وَطْئًا وَأَقْوَمُ قِيلًا',
+        dalil: "QS. Al-Muzzammil (73): 6 — 'Sungguh, bangun malam itu lebih kuat (mempengaruhi jiwa) dan lebih tepat bacaannya.'",
+        modern_context: 'Mengganti pelarian stres yang destruktif dengan refleksi terstruktur, shalat malam, dan doa.',
+        daily_application: 'Di rumah saat lelah sepulang beraktivitas: menyiapkan alarm qiyamul lail sebelum tidur, mengurangi keluhan berulang di depan keluarga, dan mengevaluasi diri selama 5 menit sebelum beristirahat.',
+        hadiths: [
+          { narrator: 'HR. Bukhari & Muslim', summary: 'Keutamaan shalat malam dan anjuran muhasabah sebelum dihisab.', strength: 'Kuat', grade: "Muttafaq 'Alayh" }
+        ],
+        action_plan: [
+          'Targetkan qiyamul lail minimal 2x sepekan sesuai indikator A2',
+          'Isi 3 poin muhasabah: syukur, kekeliruan, perbaikan esok hari'
+        ],
+        reflection: 'Kapan terakhir kali kamu berhenti sejenak untuk mengevaluasi arah hidup tanpa distraksi?'
+      },
+      // --- 5 Materi Lanjutan Kurikulum A1 ---
+      {
+        id: 'a1-06',
+        track: 'A1',
+        week: 'Pekan 7-8',
+        category: 'Keagamaan (Aqidah)',
+        title: "Ma'rifatul Islam: Pedoman Hidup di Tengah Perubahan Zaman",
+        summary: 'Islam adalah sistem hidup yang utuh dan sempurna (syamil), bukan sekadar ritual di hari tertentu atau di dalam masjid saja. Melalui Ma’rifatul Islam, peserta diajak memahami bagaimana nilai-nilai Islam hadir secara relevan dalam etika profesi, transaksi ekonomi, kehidupan keluarga, hingga penggunaan teknologi agar iman menjadi solusi nyata atas tantangan zaman.',
+        key_points: [
+          'Syumuliyatul Islam: Islam mengatur aspek ibadah ritual sekaligus muamalah sosial dan profesional.',
+          'Sunnatullah: Keberhasilan menuntut perpaduan antara ketakwaan, ilmu pengetahuan, dan kerja keras.',
+          'Adaptif Tanpa Kehilangan Prinsip: Terbuka terhadap inovasi zaman selama tidak melanggar batas halal-haram.'
+        ],
+        ayat_arab: 'الْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ وَأَتْمَمْتُ عَلَيْكُمْ نِعْمَتِي',
+        dalil: "QS. Al-Ma'idah (5): 3 — 'Pada hari ini telah Aku sempurnakan untukmu agamamu...'",
+        modern_context: 'Menjaga keseimbangan antara adaptasi teknologi/kerja dan prinsip syariat tanpa kehilangan jati diri.',
+        daily_application: 'Di lingkungan sekitar: memulai aktivitas dengan doa, berpakaian sopan dan rapi sesuai tempatnya, serta menerapkan transaksi yang jelas (tanpa menyembunyikan cacat barang saat berjualan).',
+        hadiths: [
+          { narrator: 'HR. Muslim', summary: 'Agama itu nasihat bagi Allah, Kitab-Nya, Rasul-Nya, pemimpin, dan kaum muslimin.', strength: 'Kuat', grade: 'Shahih' }
+        ],
+        action_plan: [
+          'Identifikasi 1 kebiasaan kerja yang bisa diperbaiki dengan etika Islam',
+          'Bagikan 1 ringkasan singkat ke grup halaqah'
+        ],
+        reflection: 'Bagian mana dari hidupmu yang paling sering memisahkan urusan agama dan urusan kerja?'
+      },
+      {
+        id: 'a1-07',
+        track: 'A1',
+        week: 'Pekan 9-10',
+        category: 'Keagamaan (Akhlak)',
+        title: "Ma'rifatul Insan: Hakikat Ibadah & Keseimbangan Diri",
+        summary: 'Memahami diri sendiri (Ma’rifatul Insan) dimulai dari menyadari tujuan penciptaan manusia, yakni beribadah kepada Allah dan memakmurkan bumi sebagai khalifah. Ibadah tidak terbatas pada shalat dan dzikir, melainkan mencakup seluruh aktivitas mubah yang diniatkan karena Allah serta dijalankan sesuai aturan-Nya, sehingga bekerja dan merawat keluarga pun bernilai pahala.',
+        key_points: [
+          'Tujuan Penciptaan: Mengembalikan seluruh aktivitas hidup pada koridor pengabdian kepada Allah.',
+          'Ibadah Mahdhah & Ghairu Mahdhah: Keseimbangan antara ibadah ritual dan kontribusi produktif sehari-hari.',
+          'Merawat Potensi & Batas Diri: Mengelola energi fisik, emosi, dan waktu agar ibadah tetap berkualitas.'
+        ],
+        ayat_arab: 'وَمَا خَلَقْتُ الْجِنَّ وَالْإِنسَ إِلَّا لِيَعْبُدُونِ',
+        dalil: "QS. Adz-Dzariyat (51): 56 — 'Dan Aku tidak menciptakan jin dan manusia melainkan supaya mereka menyembah-Ku.'",
+        modern_context: 'Menjadikan niat yang benar sebagai pengubah rutinitas kantor, belajar, dan keluarga menjadi amal bernilai.',
+        daily_application: 'Dalam rutinitas harian: meniatkan pekerjaan mencari nafkah sebagai ibadah, membantu pekerjaan rumah tangga tanpa menunggu diminta, dan menjaga waktu istirahat agar tetap bugar untuk beribadah.',
+        hadiths: [
+          { narrator: 'HR. Bukhari & Muslim', summary: 'Sesungguhnya Allah tidak melihat rupa dan hartamu, tetapi melihat hati dan amalmu.', strength: 'Kuat', grade: "Muttafaq 'Alayh" }
+        ],
+        action_plan: [
+          'Perbarui niat sebelum memulai jam kerja/kuliah selama 7 hari',
+          'Jaga batas waktu istirahat agar ibadah tetap berkualitas'
+        ],
+        reflection: 'Aktivitas harian apa yang selama ini kamu anggap sekadar beban, padahal bisa diniatkan ibadah?'
+      },
+      {
+        id: 'a1-08',
+        track: 'A1',
+        week: 'Pekan 11',
+        category: 'Keagamaan (Al-Quran)',
+        title: "Ma'rifatul Quran: Membangun Interaksi Kontinyu dengan Wahyu",
+        summary: 'Al-Qur’an adalah petunjuk hidup paling lurus yang tidak lekang oleh waktu. Namun di era konten serba singkat, banyak muslim kesulitan mempertahankan fokus membaca dan merenungi ayat Allah. Materi ini mengajak kita membangun interaksi bertahap namun konsisten: mulai dari memperbaiki bacaan (tilawah), memahami arti, hingga mengamalkan 1 pesan kunci setiap hari.',
+        key_points: [
+          'Bahaya Meninggalkan Al-Qur’an (Hijrul Quran): Tidak hanya berhenti membaca, tetapi juga abai memahami dan mengamalkannya.',
+          'Target Tilawah Realistis: Menjaga konsistensi minimal 2 halaman/hari di waktu terbaik.',
+          'Tadabbur Praktis: Mengambil 1 pelajaran sederhana dari ayat untuk dipraktikkan hari itu juga.'
+        ],
+        ayat_arab: 'إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ',
+        dalil: "QS. Al-Isra (17): 9 — 'Sesungguhnya Al-Qur’an ini memberikan petunjuk kepada (jalan) yang paling lurus...'",
+        modern_context: 'Mengganti kebiasaan scroll gawai larut malam dengan tilawah terukur dan tadabbur 1 ayat per hari.',
+        daily_application: 'Di sela aktivitas harian: meletakkan mushaf atau aplikasi Al-Qur’an di tempat yang mudah dijangkau, membaca 1–2 halaman seusai shalat fardhu, dan menceritakan hikmah ayat yang dibaca ke anggota keluarga.',
+        hadiths: [
+          { narrator: 'HR. Muslim', summary: 'Bacalah Al-Qur’an karena ia akan datang memberi syafaat bagi pembacanya.', strength: 'Kuat', grade: 'Shahih' }
+        ],
+        action_plan: [
+          'Tetapkan target tilawah minimal 2 halaman/hari sesuai indikator A1',
+          'Catat 1 pesan utama dari ayat yang dibaca'
+        ],
+        reflection: 'Apa penghambat terbesar yang membuat tilawahmu sering terputus pekan ini?'
+      },
+      {
+        id: 'a1-09',
+        track: 'A1',
+        week: 'Pekan 12',
+        category: 'Keagamaan (Tazkiyah)',
+        title: 'Hizbusy Syaithan: Mengenali Arus & Pola Pengalihan Fokus',
+        summary: 'Setan adalah musuh nyata yang jarang mengajak manusia langsung pada keburukan besar; ia biasanya memulai dari langkah kecil seperti menunda ibadah, memicu emosi sesaat, membiasakan ghibah ringan, atau membuat seseorang merasa lelah untuk berbuat baik. Mengenali pola pengalihan fokus ini membantu kita lebih waspada dan cepat kembali ke jalan yang benar.',
+        key_points: [
+          'Taktik Bertahap (Khuthuwat): Kebiasaan kecil yang dibiarkan lama-lama menjadi karakter yang sulit diubah.',
+          'Jebakan Prokrastinasi & Emosi: Menunda amal shalih dan merespons masalah dengan amarah.',
+          'Benteng Perlindungan: Membiasakan ta’awudz, dzikir pagi-petang, serta berada di lingkungan pergaulan yang sehat.'
+        ],
+        ayat_arab: 'إِنَّ الشَّيْطَانَ لَكُمْ عَدُوٌّ فَاتَّخِذُوهُ عَدُوًّا',
+        dalil: "QS. Fathir (35): 6 — 'Sesungguhnya setan itu adalah musuh bagimu, maka perlakukanlah ia sebagai musuh...'",
+        modern_context: 'Waspada terhadap jebakan prokrastinasi, ghibah digital, dan pembenaran diri di keseharian.',
+        daily_application: 'Di pergaulan sehari-hari: mengalihkan topik obrolan bila mulai mengarah ke membicarakan keburukan tetangga atau rekan kerja, segera mengerjakan shalat saat adzan berkumandang, dan tidak menunda permintaan maaf.',
+        hadiths: [
+          { narrator: 'HR. Bukhari & Muslim', summary: 'Setan mengikat tengkuk salah seorang dari kalian saat tidur dengan tiga buhul...', strength: 'Kuat', grade: "Muttafaq 'Alayh" }
+        ],
+        action_plan: [
+          'Terapkan aturan 5 menit untuk memulai tugas yang sering ditunda',
+          'Biasakan istighfar dan ta’awudz saat mulai marah'
+        ],
+        reflection: 'Pola penundaan atau godaan apa yang paling sering berulang setiap pekan?'
+      },
+      {
+        id: 'a1-10',
+        track: 'A1',
+        week: 'Pekan 13',
+        category: 'Keorganisasian & Dakwah',
+        title: 'Qadhayah Dakwah: Memahami Problematika Umat & Peran Kita',
+        summary: 'Melihat berbagai persoalan sosial, ekonomi, dan moral di sekitar kita seharusnya tidak membuat kita apatis atau hanya sibuk mengeluh di media sosial. QS. Ali ‘Imran ayat 104 mengingatkan pentingnya keberadaan kelompok yang peduli, mengajak kepada kebaikan, dan berkolaborasi menghadirkan solusi nyata sesuai kapasitas masing-masing.',
+        key_points: [
+          'Membaca Masalah Secara Objektif: Menghindari prasangka dan memahami akar persoalan umat dengan jernih.',
+          'Anti-Apatisme: Memulai kontribusi dari lingkungan terdekat tanpa harus menunggu posisi atau jabatan tinggi.',
+          'Kekuatan Kolaborasi: Masalah umat tidak bisa diselesaikan sendirian, melainkan lewat kerja tim yang rapi.'
+        ],
+        ayat_arab: 'وَلْتَكُن مِّنكُمْ أُمَّةٌ يَدْعُونَ إِلَى الْخَيْرِ وَيَأْمُرُونَ بِالْمَعْرُوفِ',
+        dalil: "QS. Ali 'Imran (3): 104 — 'Dan hendaklah ada di antara kamu segolongan umat yang menyeru kepada kebajikan...'",
+        modern_context: 'Mengubah keluhan di media sosial menjadi kontribusi nyata di lingkungan kerja, kampus, atau RT.',
+        daily_application: 'Di lingkungan tempat tinggal: ikut kerja bakti/gotong royong, menengok tetangga yang sedang sakit, dan terlibat aktif dalam kegiatan sosial atau masjid di sekitar rumah.',
+        hadiths: [
+          { narrator: 'HR. Muslim', summary: 'Barangsiapa melihat kemungkaran, ubahlah dengan tangannya, lisannya, atau hatinya.', strength: 'Kuat', grade: 'Shahih' }
+        ],
+        action_plan: [
+          'Diskusikan 1 isu sosial/kerja nyata dalam halaqah',
+          'Pilih 1 aksi kolaboratif kecil bersama rekan tim'
+        ],
+        reflection: 'Di ruang mana kamu paling mungkin memberi manfaat nyata tanpa harus menunggu jabatan?'
+      },
+      // --- 5 Materi Lanjutan Kurikulum A2 ---
+      {
+        id: 'a2-04',
+        track: 'A2',
+        week: 'Pekan 1',
+        category: 'Keagamaan (Tadabbur)',
+        title: 'Surga & Neraka (QS. Al-Haqqah): Kesadaran Pertanggungjawaban',
+        summary: 'QS. Al-Haqqah (Hari Kiamat yang pasti terjadi) menghadirkan gambaran tegas tentang diterimanya catatan amal dari tangan kanan atau kiri. Tadabbur surat ini menumbuhkan rasa tanggung jawab pribadi bahwa setiap keputusan finansial, ucapan, dan amanah yang kita pegang hari ini akan dimintai pertanggungjawaban secara adil tanpa ada satu pun yang tersembunyi.',
+        key_points: [
+          'Kepastian Yaumul Hisab: Setiap perbuatan baik maupun buruk akan ditampakkan secara utuh.',
+          'Integritas Tanpa Pengawasan: Kesadaran akhirat melahirkan kejujuran meski tidak ada CCTV atau atasan yang melihat.',
+          'Keseimbangan Harap & Cemas (Raja’ & Khauf): Mendorong semangat beramal sekaligus menahan diri dari kezaliman.'
+        ],
+        ayat_arab: 'فَأَمَّا مَنْ أُوتِيَ كِتَابَهُ بِيَمِينِهِ فَيَقُولُ هَاؤُمُ اقْرَءُوا كِتَابِيَهْ',
+        dalil: "QS. Al-Haqqah (69): 19-21 — 'Adapun orang yang diberikan kitabnya dari sebelah kanannya...'",
+        modern_context: 'Menjaga kejujuran finansial, pelaporan kerja, dan hak orang lain meski tidak diawasi atasan.',
+        daily_application: 'Dalam kehidupan nyata: mengembalikan kembalian berlebih di warung/toko, tidak memakai fasilitas kantor untuk kepentingan pribadi tanpa izin, dan segera menunaikan janji atau titipan orang lain.',
+        hadiths: [
+          { narrator: 'HR. Bukhari & Muslim', summary: 'Tidak akan bergeser kedua kaki seorang hamba pada hari kiamat hingga ditanya tentang umurnya...', strength: 'Kuat', grade: "Muttafaq 'Alayh" },
+          { narrator: 'HR. Tirmidzi', summary: 'Orang yang cerdas adalah yang menghisab dirinya dan beramal untuk setelah mati.', strength: 'Kuat', grade: 'Hasan Shahih' }
+        ],
+        action_plan: [
+          'Tadabbur QS. Al-Haqqah minimal 1 kali pekan ini',
+          'Periksa kembali 1 tanggungan/hak orang lain yang belum tuntas'
+        ],
+        reflection: 'Keputusan mana yang akan berbeda jika kamu membayangkan melaporkannya besok pagi?'
+      },
+      {
+        id: 'a2-05',
+        track: 'A2',
+        week: 'Pekan 2',
+        category: 'Keagamaan (Al-Quran)',
+        title: 'Ilmu Al-Quran: Karakteristik Makkiyah & Madaniyah',
+        summary: 'Memahami ilmu Makkiyah dan Madaniyah membantu kita membaca Al-Qur’an secara proporsional sesuai konteks sejarah turunnya. Ayat-ayat Makkiyah umumnya berfokus pada penguatan tauhid, keimanan hari akhir, dan akhlak dasar, sedangkan ayat-ayat Madaniyah banyak mengatur hukum muamalah, tatanan masyarakat, dan kepemimpinan. Pengetahuan ini mencegah kita salah mengutip ayat di luar konteksnya.',
+        key_points: [
+          'Fokus Makkiyah: Penguatan fondasi aqidah dan ketahanan mental saat menghadapi ujian.',
+          'Fokus Madaniyah: Penataan sistem sosial, hukum, ekonomi, dan etika bernegara.',
+          'Adab Mengutip Dalil: Selalu memeriksa konteks ayat dan penjelasan tafsir sebelum menyampaikannya ke publik.'
+        ],
+        ayat_arab: 'ذَٰلِكَ الْكِتَابُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ',
+        dalil: "QS. Al-Baqarah (2): 2 — 'Kitab (Al-Qur’an) ini tidak ada keraguan padanya; petunjuk bagi mereka yang bertakwa.'",
+        modern_context: 'Menghindari kutip-tempel ayat di luar konteks saat berdiskusi atau berdakwah di ruang publik.',
+        daily_application: 'Saat berdiskusi di rumah, kajian, atau media sosial: tidak terburu-buru menghakimi pandangan berbeda, mengecek terjemahan serta tafsir ringkas terlebih dahulu sebelum membagikan potongan ayat.',
+        hadiths: [
+          { narrator: 'HR. Bukhari', summary: 'Sebaik-baik kalian adalah yang mempelajari Al-Qur’an dan mengajarkannya.', strength: 'Kuat', grade: 'Shahih' }
+        ],
+        action_plan: [
+          'Cek asbabun nuzul / konteks surat sebelum mengutip ayat untuk kultum',
+          'Bedakan 1 contoh ayat bernuansa penguatan akidah dan penataan sosial'
+        ],
+        reflection: 'Mengapa memahami konteks ayat penting sebelum menyampaikannya ke orang lain?'
+      },
+      {
+        id: 'a2-06',
+        track: 'A2',
+        week: 'Pekan 4',
+        category: 'Keagamaan (Tadabbur)',
+        title: 'Menjaga Semangat Dakwah (QS. Al-Qalam): Keteguhan & Akhlak',
+        summary: 'Jalan kebaikan dan dakwah tidak selalu disambut tepuk tangan; sering kali ada kritik, kesalahpahaman, bahkan penolakan. QS. Al-Qalam menguatkan kita agar tidak mundur menghadapi stigma, sekaligus menegaskan bahwa modal utama seorang penggerak kebaikan adalah keluhuran akhlak—tenang dalam merespons, adil dalam menilai, dan konsisten dalam memberi teladan.',
+        key_points: [
+          'Ketahanan Mental terhadap Kritik: Membedakan kritik membangun dari celaan emosional.',
+          'Akhlak sebagai Daya Tarik: Dakwah yang disertai kelembutan dan keteladanan lebih mudah diterima hati.',
+          'Istiqamah dalam Langkah Kecil: Tidak menyerah hanya karena hasil belum langsung terlihat.'
+        ],
+        ayat_arab: 'وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٍ',
+        dalil: "QS. Al-Qalam (68): 4 — 'Dan sesungguhnya kamu benar-benar berbudi pekerti yang agung.'",
+        modern_context: 'Merespons komentar negatif atau penolakan di tim/media sosial dengan argumentasi tenang, bukan reaktif.',
+        daily_application: 'Di lingkungan kerja atau komunitas: tetap sabar dan sopan saat usulan kebaikan belum diterima, tidak membalas sindiran dengan kemarahan, serta menjaga konsistensi hadir meski jumlah peserta sedang sedikit.',
+        hadiths: [
+          { narrator: 'HR. Bukhari & Muslim', summary: 'Sebaik-baik kalian adalah yang paling baik akhlaknya.', strength: 'Kuat', grade: "Muttafaq 'Alayh" }
+        ],
+        action_plan: [
+          'Jeda minimal 10 menit sebelum membalas pesan/komentar yang memancing emosi',
+          'Siapkan 1 kultum singkat bertema keteguhan QS. Al-Qalam'
+        ],
+        reflection: 'Bagaimana caramu memulihkan semangat saat upaya baikmu kurang diapresiasi?'
+      },
+      {
+        id: 'a2-07',
+        track: 'A2',
+        week: 'Pekan 5',
+        category: 'Keagamaan (Aqidah)',
+        title: 'Akidah dalam Kehidupan: Daya Penggerak & Ketahanan Mental',
+        summary: 'Akidah yang benar diibaratkan dalam QS. Ibrahim ayat 24 seperti pohon yang akarnya menghujam kuat ke bumi dan cabangnya menjulang ke langit, menghasilkan buah manfaat di setiap musim. Artinya, keyakinan kepada Allah bukan sekadar hafalan konsep, melainkan sumber energi batin yang membuat seseorang tetap kokoh dan produktif saat menghadapi krisis karier, ekonomi, maupun keluarga.',
+        key_points: [
+          'Akar yang Kokoh: Keimanan yang mendalam mencegah seseorang mudah goyah saat diterpa masalah.',
+          'Buah Berkelanjutan: Akidah yang sehat pasti melahirkan amal shalih dan sikap menolong sesama.',
+          'Resiliensi Kolektif: Saling menguatkan di dalam halaqah ketika salah satu anggota sedang diuji.'
+        ],
+        ayat_arab: 'أَلَمْ تَرَ كَيْفَ ضَرَبَ اللَّهُ مَثَلًا كَلِمَةً طَيِّبَةً كَشَجَرَةٍ طَيِّبَةٍ',
+        dalil: "QS. Ibrahim (14): 24 — 'Tidakkah kamu perhatikan bagaimana Allah telah membuat perumpamaan kalimat yang baik seperti pohon yang baik...'",
+        modern_context: 'Memperkuat resiliensi tim saat restrukturisasi, kegagalan proyek, atau ketidakpastian ekonomi.',
+        daily_application: 'Saat menghadapi ujian di keluarga atau pekerjaan: menenangkan suasana rumah dengan dzikir dan doa bersama, tetap berikhtiar secara realistis, serta menguatkan teman yang sedang mengalami musibah.',
+        hadiths: [
+          { narrator: 'HR. Muslim', summary: 'Katakanlah: aku beriman kepada Allah, kemudian istiqamahlah.', strength: 'Kuat', grade: 'Shahih' }
+        ],
+        action_plan: [
+          'Tuliskan 3 prinsip akidah yang paling menopangmu saat tertekan',
+          'Dampingi 1 rekan halaqah yang sedang menghadapi ujian'
+        ],
+        reflection: 'Saat situasi tidak menentu, ke mana pikiranmu pertama kali mencari pegangan?'
+      },
+      {
+        id: 'a2-08',
+        track: 'A2',
+        week: 'Pekan 6',
+        category: 'Keagamaan (Akhlak)',
+        title: 'Dosa-Dosa Besar: Batas Kritis yang Wajib Dijauhi',
+        summary: 'Mengenal daftar dosa besar (kaba’ir) bukan untuk menakut-nakuti atau menghakimi orang lain, melainkan sebagai rambu peringatan agar kita tidak tergelincir ke dalam jurang yang merusak iman, keluarga, dan tatanan sosial—seperti syirik, durhaka kepada orang tua, praktik riba/kezaliman harta, serta kesaksian palsu. Di saat yang sama, Islam selalu membuka pintu taubat bagi siapa pun yang sungguh-sungguh memperbaiki diri.',
+        key_points: [
+          'Rambu Pengaman Diri: Mengenali batas kritis agar tidak terjebak normalisasi dosa kecil yang berujung dosa besar.',
+          'Dampak Sosial Dosa Besar: Riba, manipulasi, dan ghibah/fitnah merusak kepercayaan banyak orang.',
+          'Optimisme Taubat: Selama hayat masih di kandung badan, pintu ampunan Allah tetap terbuka lebar.'
+        ],
+        ayat_arab: 'إِن تَجْتَنِبُوا كَبَائِرَ مَا تُنْهَوْنَ عَنْهُ نُكَفِّرْ عَنكُمْ سَيِّئَاتِكُمْ',
+        dalil: "QS. An-Nisa (4): 31 — 'Jika kamu menjauhi dosa-dosa besar di antara yang dilarang kamu mengerjakannya, niscaya Kami hapus kesalahan-kesalahanmu...'",
+        modern_context: 'Waspada terhadap praktik riba terselubung, manipulasi laporan, dan merusak kehormatan sesama.',
+        daily_application: 'Di aktivitas harian: menghindari pinjaman berbunga untuk kebutuhan konsumtif, menjaga tutur kata kepada orang tua saat sedang lelah, serta tidak menyebarkan aib orang lain di grup obrolan.',
+        hadiths: [
+          { narrator: 'HR. Bukhari & Muslim', summary: 'Jauhilah tujuh perkara yang membinasakan...', strength: 'Kuat', grade: "Muttafaq 'Alayh" },
+          { narrator: 'Catatan Rujukan Pendukung', summary: 'Sebagian riwayat tambahan terkait rincian dosa perlu diteliti sanadnya.', strength: 'Lemah', grade: 'Perlu verifikasi takhrij (bukan dalil utama)' }
+        ],
+        action_plan: [
+          'Audit transaksi/komitmen finansial agar selaras dengan prinsip halal-thayyib',
+          'Perbanyak istighfar harian sebagai benteng muhasabah'
+        ],
+        reflection: 'Batas etika apa yang paling perlu dijaga agar tidak tergelincir karena kompromi kecil?'
+      }
+    ];
+
+    const DEFAULT_MENTORS = [
+      { id: 'm-1', name: 'Mentor ADSY 1', email: 'mentor@adsy.id', password: 'mentor123', track: 'A1 & A2', active: true }
+    ];
+
+    let modules = loadJson(STORAGE_KEYS.MODULES, DEFAULT_MODULES);
+    let mentors = loadJson(STORAGE_KEYS.MENTORS, DEFAULT_MENTORS);
+    let currentUser = loadJson(STORAGE_KEYS.USER, null);
+    let checklistState = loadJson(STORAGE_KEYS.CHECKLIST, {});
+    let attendanceRecords = loadJson(STORAGE_KEYS.ATTENDANCE, []);
+    let participants = loadJson(STORAGE_KEYS.PARTICIPANTS, DEFAULT_PARTICIPANTS);
+    let activeTrackFilter = 'ALL';
+    let activeMentorTrackFilter = 'ALL';
+    let activeAiTrackContext = 'ALL';
+    let activeAiModuleId = null;
+    let currentDetailId = null;
+    let aiHistory = [
+      {
+        role: 'assistant',
+        text: 'Assalamu’alaikum Mentor. Silakan pilih fokus jalur A1/A2 lalu minta pemantik diskusi, ringkasan dalil, atau strategi penerapan harian.'
+      }
+    ];
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {}
+      if (supabaseClient && ['adsy_2027_modules_v3', 'adsy_2027_mentors_v1', 'adsy_2027_attendance_v1', 'adsy_2027_participants_v1'].includes(key)) {
+        upsertSupabaseStore(key, value);
+      }
+    }
+
+    function initSupabaseClient() {
+      const url = (localStorage.getItem(STORAGE_KEYS.SB_URL) || DEFAULT_SUPABASE_URL).trim();
+      const key = (localStorage.getItem(STORAGE_KEYS.SB_KEY) || DEFAULT_SUPABASE_KEY).trim();
+      const dot = document.getElementById('supabaseStatusDot');
+      const banner = document.getElementById('supabaseStatusBanner');
+
+      if (url && key && window.supabase && typeof window.supabase.createClient === 'function') {
+        try {
+          supabaseClient = window.supabase.createClient(url, key);
+          if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-500 ml-1';
+          if (banner) banner.innerHTML = 'Status: <strong class="text-emerald-700">Terhubung ke Supabase</strong>. Perubahan data otomatis disinkronkan ke cloud.';
+          return true;
+        } catch {
+          supabaseClient = null;
+        }
+      }
+      supabaseClient = null;
+      if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-gray-400 ml-1';
+      if (banner) banner.innerHTML = 'Status: <strong>Mode Lokal (localStorage)</strong>. Masukkan <em>Project URL</em> dan <em>Anon Key</em> dari dashboard Supabase → Settings → API.';
+      return false;
+    }
+
+    function openSupabaseModal() {
+      document.getElementById('sbUrlInput').value = localStorage.getItem(STORAGE_KEYS.SB_URL) || DEFAULT_SUPABASE_URL;
+      document.getElementById('sbKeyInput').value = localStorage.getItem(STORAGE_KEYS.SB_KEY) || DEFAULT_SUPABASE_KEY;
+      initSupabaseClient();
+      document.getElementById('supabaseModal').classList.remove('hidden');
+    }
+
+    function closeSupabaseModal() {
+      document.getElementById('supabaseModal').classList.add('hidden');
+    }
+
+    async function saveAndConnectSupabase() {
+      const url = (document.getElementById('sbUrlInput').value || '').trim();
+      const key = (document.getElementById('sbKeyInput').value || '').trim();
+      if (!url || !key) {
+        showToast('Isi Project URL dan Anon Key Supabase terlebih dahulu.');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.SB_URL, url);
+      localStorage.setItem(STORAGE_KEYS.SB_KEY, key);
+      if (initSupabaseClient()) {
+        showToast('Berhasil terhubung ke Supabase.');
+        await syncFromSupabase();
+      } else {
+        showToast('Gagal membuat koneksi Supabase. Periksa URL & Key.');
+      }
+    }
+
+    function disconnectSupabase() {
+      localStorage.removeItem(STORAGE_KEYS.SB_URL);
+      localStorage.removeItem(STORAGE_KEYS.SB_KEY);
+      supabaseClient = null;
+      initSupabaseClient();
+      showToast('Koneksi Supabase diputuskan (kembali ke mode lokal).');
+    }
+
+    async function upsertSupabaseStore(storeKey, payload) {
+      if (!supabaseClient) return;
+      try {
+        await supabaseClient
+          .from('adsy_app_store')
+          .upsert({ key: storeKey, data: payload, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+      } catch {}
+    }
+
+    async function pushLocalToSupabase() {
+      if (!supabaseClient) {
+        showToast('Hubungkan ke Supabase terlebih dahulu.');
+        return;
+      }
+      try {
+        await Promise.all([
+          upsertSupabaseStore(STORAGE_KEYS.MODULES, modules),
+          upsertSupabaseStore(STORAGE_KEYS.MENTORS, mentors),
+          upsertSupabaseStore(STORAGE_KEYS.ATTENDANCE, attendanceRecords),
+          upsertSupabaseStore(STORAGE_KEYS.PARTICIPANTS, participants)
+        ]);
+        showToast('Seluruh data lokal berhasil diupload ke Supabase.');
+      } catch {
+        showToast('Gagal mengupload data ke Supabase.');
+      }
+    }
+
+    async function syncFromSupabase() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient.from('adsy_app_store').select('key, data');
+        if (error) {
+          showToast('Tabel adsy_app_store belum siap. Jalankan skema SQL di Supabase.');
+          return;
+        }
+        if (Array.isArray(data) && data.length) {
+          data.forEach(row => {
+            if (row.key === STORAGE_KEYS.MODULES && Array.isArray(row.data)) {
+              modules = row.data;
+              localStorage.setItem(STORAGE_KEYS.MODULES, JSON.stringify(modules));
+            } else if (row.key === STORAGE_KEYS.MENTORS && Array.isArray(row.data)) {
+              mentors = row.data;
+              localStorage.setItem(STORAGE_KEYS.MENTORS, JSON.stringify(mentors));
+            } else if (row.key === STORAGE_KEYS.ATTENDANCE && Array.isArray(row.data)) {
+              attendanceRecords = row.data;
+              localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(attendanceRecords));
+            } else if (row.key === STORAGE_KEYS.PARTICIPANTS && Array.isArray(row.data)) {
+              participants = row.data;
+              localStorage.setItem(STORAGE_KEYS.PARTICIPANTS, JSON.stringify(participants));
+            }
+          });
+          renderCategoryFilter();
+          renderModulesGrid();
+          renderAdminModulesList();
+          renderAdminMentorsList();
+          renderMentorTrackPanel();
+          if (currentUser?.role === 'admin') {
+            renderAdminTopModules();
+            renderAdminMentorPerformance();
+            renderAdminCurriculumProgress();
+            renderAdminAttendanceAlerts();
+            renderAdminRecapTab();
+          }
+          showToast('Data berhasil disinkronkan dari Supabase.');
+        } else {
+          showToast('Terhubung! Cloud masih kosong — klik Upload Data Lokal.');
+        }
+      } catch {
+        showToast('Gagal mengambil data dari Supabase.');
+      }
+    }
+
+    function navigateTo(view) {
+      const role = currentUser?.role || 'umum';
+      if (view === 'admin' && role !== 'admin') {
+        showToast('Akses Panel Admin khusus akun Admin.');
+        return;
+      }
+      if (view === 'attendance' && role !== 'admin' && role !== 'mentor') {
+        showToast('Akses Presensi khusus akun Admin & Mentor.');
+        return;
+      }
+      document.getElementById('homeView').classList.toggle('hidden', view !== 'home');
+      document.getElementById('detailView').classList.toggle('hidden', view !== 'detail');
+      document.getElementById('adminView').classList.toggle('hidden', view !== 'admin');
+      document.getElementById('attendanceView').classList.toggle('hidden', view !== 'attendance');
+      if (view === 'attendance') {
+        initAttendanceView();
+      }
+      renderMentorTrackPanel();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setTrackFilter(track) {
+      activeTrackFilter = track;
+      document.querySelectorAll('.track-filter').forEach(btn => {
+        const active = btn.dataset.track === track;
+        btn.className = active
+          ? 'track-filter px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-blue text-white'
+          : 'track-filter px-3.5 py-2 rounded-xl text-xs font-bold bg-cream-100 text-gray-700 hover:bg-cream-200';
+      });
+      renderModulesGrid();
+    }
+
+    function renderCategoryFilter() {
+      const select = document.getElementById('categoryFilter');
+      const prev = select.value;
+      const cats = [...new Set(modules.map(m => m.category).filter(Boolean))];
+      select.innerHTML = '<option value="ALL">Semua Kategori</option>' + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (cats.includes(prev)) select.value = prev;
+    }
+
+    function renderModulesGrid() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const cat = document.getElementById('categoryFilter').value;
+      const grid = document.getElementById('modulesGrid');
+
+      const filtered = modules.filter(m => {
+        const matchTrack = activeTrackFilter === 'ALL' || m.track === activeTrackFilter;
+        const matchCat = cat === 'ALL' || m.category === cat;
+        const hay = `${m.title} ${m.summary} ${m.ayat_arab || ''} ${m.dalil} ${m.category} ${m.week}`.toLowerCase();
+        return matchTrack && matchCat && (!q || hay.includes(q));
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl border border-cream-200 p-8 text-center text-sm text-gray-500">Tidak ada modul yang cocok dengan filter.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(m => {
+        const hadithCount = Array.isArray(m.hadiths) ? m.hadiths.length : 0;
+        return `
+          <article onclick="openModuleDetail('${escapeHtml(m.id)}')" class="cursor-pointer bg-white rounded-3xl border border-cream-200 p-5 shadow-sm hover:shadow-md hover:border-brand-blue/50 transition flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
+                <span class="px-2.5 py-0.5 rounded-full ${m.track === 'A1' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">Jalur ${escapeHtml(m.track)} • ${escapeHtml(m.week || '')}</span>
+                <span class="text-gray-500 truncate">${escapeHtml(m.category)}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-gray-900 leading-snug">${escapeHtml(m.title)}</h3>
+              ${m.ayat_arab ? `<p dir="rtl" class="font-arabic text-base text-brand-dark bg-cream-50 border border-cream-200 rounded-xl px-3 py-2 leading-loose">${escapeHtml(m.ayat_arab)}</p>` : ''}
+              <p class="text-xs text-gray-600 line-clamp-3 leading-relaxed">${escapeHtml(m.summary)}</p>
+            </div>
+            <div class="pt-3 border-t border-cream-100 flex items-center justify-between text-[11px] text-gray-500">
+              <span><i class="fa-solid fa-scroll text-brand-blue mr-1"></i> ${hadithCount} Hadits</span>
+              <span class="font-bold text-brand-dark">Baca Detail <i class="fa-solid fa-arrow-right ml-1"></i></span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderSupportingPrograms() {
+      const box = document.getElementById('supportingProgramsList');
+      box.innerHTML = SUPPORTING_PROGRAMS.map(p => `
+        <div class="rounded-2xl bg-cream-50 border border-cream-200 p-3.5 text-xs font-bold text-gray-800 flex items-center gap-2">
+          <i class="fa-solid fa-check-circle text-brand-blue shrink-0"></i>
+          <span>${escapeHtml(p)}</span>
+        </div>
+      `).join('');
+    }
+
+    function openModuleDetail(id) {
+      const mod = modules.find(m => m.id === id);
+      if (!mod) return;
+      currentDetailId = id;
+
+      const hadithsHtml = (mod.hadiths || []).map(h => {
+        const isStrong = (h.strength || '').toLowerCase().includes('kuat');
+        return `
+          <div class="rounded-2xl border border-cream-200 bg-cream-50 p-3.5 space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-gray-900">${escapeHtml(h.narrator || 'Rujukan Hadits')}</span>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isStrong ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(h.strength || 'Kuat')} • ${escapeHtml(h.grade || '')}</span>
+            </div>
+            <p class="text-xs text-gray-700 leading-relaxed">${escapeHtml(h.summary || '')}</p>
+          </div>
+        `;
+      }).join('');
+
+      const actionsHtml = (mod.action_plan || []).map((act, idx) => {
+        const key = `${mod.id}_${idx}`;
+        const checked = !!checklistState[key];
+        return `
+          <label class="flex items-start gap-2.5 text-xs text-gray-700 cursor-pointer bg-cream-50 border border-cream-200 rounded-xl p-3">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleChecklist('${escapeHtml(key)}', this.checked)" class="mt-0.5 accent-brand-blue" />
+            <span class="${checked ? 'line-through text-gray-400' : ''}">${escapeHtml(act)}</span>
+          </label>
+        `;
+      }).join('');
+
+      document.getElementById('detailCard').innerHTML = `
+        <div class="space-y-2 border-b border-cream-200 pb-4">
+          <div class="flex flex-wrap gap-2 text-xs font-bold">
+            <span class="px-3 py-1 rounded-full bg-brand-blue/10 text-brand-dark">Jalur ${escapeHtml(mod.track)}</span>
+            <span class="px-3 py-1 rounded-full bg-cream-100 text-gray-700">${escapeHtml(mod.week || '')}</span>
+            <span class="px-3 py-1 rounded-full bg-cream-100 text-gray-700">${escapeHtml(mod.category)}</span>
+          </div>
+          <h2 class="text-2xl font-extrabold text-gray-900">${escapeHtml(mod.title)}</h2>
+          <p class="text-sm text-gray-700 leading-relaxed">${escapeHtml(mod.summary)}</p>
+        </div>
+        ${Array.isArray(mod.key_points) && mod.key_points.length ? `
+        <div class="rounded-2xl bg-cream-50 border border-cream-200 p-4 space-y-2">
+          <div class="text-xs font-extrabold text-gray-900 uppercase tracking-wide"><i class="fa-solid fa-list-check text-brand-blue mr-1.5"></i>Poin Utama Pembahasan</div>
+          <ul class="space-y-1.5 text-xs sm:text-sm text-gray-700 list-disc pl-5 leading-relaxed">
+            ${mod.key_points.map(kp => `<li>${escapeHtml(kp)}</li>`).join('')}
+          </ul>
+        </div>` : ''}
+        <div class="rounded-2xl bg-brand-blue/5 border border-brand-blue/20 p-4 space-y-2.5">
+          <div class="text-xs font-extrabold text-brand-dark uppercase tracking-wide">Dalil Utama</div>
+          ${mod.ayat_arab ? `<p dir="rtl" class="font-arabic text-2xl sm:text-3xl text-gray-900 bg-white/80 rounded-xl px-4 py-3 border border-brand-blue/15 leading-loose">${escapeHtml(mod.ayat_arab)}</p>` : ''}
+          <p class="text-sm font-semibold text-gray-800">${escapeHtml(mod.dalil)}</p>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-sm font-extrabold text-gray-900">Rujukan Hadits &amp; Status Kekuatan</h3>
+          <div class="space-y-2">${hadithsHtml || '<p class="text-xs text-gray-500">Belum ada hadits tercatat.</p>'}</div>
+        </div>
+        <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 space-y-1">
+          <div class="text-xs font-extrabold text-amber-900">Relasi dengan Zaman Sekarang</div>
+          <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${escapeHtml(mod.modern_context)}</p>
+        </div>
+        ${mod.daily_application ? `
+        <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-1">
+          <div class="text-xs font-extrabold text-emerald-900"><i class="fa-solid fa-house-user mr-1.5"></i>Penjabaran Keseharian di Lingkungan Sekitar</div>
+          <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${escapeHtml(mod.daily_application)}</p>
+        </div>` : ''}
+        <div class="space-y-2">
+          <h3 class="text-sm font-extrabold text-gray-900">Checklist Action Plan (7 Hari)</h3>
+          <div class="space-y-2">${actionsHtml}</div>
+        </div>
+        <div class="rounded-2xl bg-cream-100 p-4">
+          <div class="text-xs font-extrabold text-gray-800">Pertanyaan Refleksi Halaqah</div>
+          <p class="text-sm text-gray-700 mt-1 italic">"${escapeHtml(mod.reflection)}"</p>
+        </div>
+      `;
+
+      applyRoleUI();
+      navigateTo('detail');
+    }
+
+    function toggleChecklist(key, val) {
+      checklistState[key] = val;
+      saveJson(STORAGE_KEYS.CHECKLIST, checklistState);
+      if (currentDetailId) openModuleDetail(currentDetailId);
+    }
+
+    // Login & RBAC
+    function openLoginModal() {
+      document.getElementById('loginModal').classList.remove('hidden');
+    }
+    function closeLoginModal() {
+      document.getElementById('loginModal').classList.add('hidden');
+    }
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPassword').value;
+
+      if (email === 'admin@adsy.id' && pass === 'admin123') {
+        currentUser = { role: 'admin', name: 'Admin ADSY 2027', email };
+      } else {
+        const found = mentors.find(m => m.email.toLowerCase() === email && m.password === pass && m.active !== false);
+        if (!found) {
+          showToast('Email atau password tidak valid.');
+          return;
+        }
+        currentUser = { role: 'mentor', name: found.name, email: found.email, track: found.track };
+      }
+
+      saveJson(STORAGE_KEYS.USER, currentUser);
+      closeLoginModal();
+      applyRoleUI();
+      showToast(`Login berhasil sebagai ${currentUser.role.toUpperCase()}`);
+    }
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem(STORAGE_KEYS.USER);
+      applyRoleUI();
+      navigateTo('home');
+      showToast('Anda telah logout (mode Umum).');
+    }
+
+    // Roadmap & Mentor Track Panel
+    function renderCurriculumRoadmapViews() {
+      const a1 = CURRICULUM_TRACK_TARGETS.A1;
+      const a2 = CURRICULUM_TRACK_TARGETS.A2;
+
+      const adminBox = document.getElementById('adminCurriculumRoadmap');
+      if (adminBox) {
+        adminBox.innerHTML = [a1, a2].map(t => `
+          <div class="bg-white rounded-2xl border border-cream-200 p-4 shadow-sm space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${t.code === 'A1' ? 'bg-emerald-800 text-white' : 'bg-amber-600 text-white'}">${escapeHtml(t.code)}</span>
+              <span class="text-[11px] font-bold text-emerald-900">${escapeHtml(t.targetWeeks)}</span>
+            </div>
+            <h4 class="text-xs font-extrabold text-gray-900">${escapeHtml(t.label)}</h4>
+            <p class="text-[11px] text-gray-600 leading-relaxed">${escapeHtml(t.scope)}</p>
+            <p class="text-[11px] font-semibold text-emerald-800">${escapeHtml(t.highlight)}</p>
+          </div>
+        `).join('');
+      }
+
+      const mentorBox = document.getElementById('mentorTrackGuideBox');
+      if (mentorBox) {
+        mentorBox.innerHTML = `
+          <div class="font-extrabold text-emerald-950 flex items-center gap-1.5">
+            <i class="fa-solid fa-calendar-check text-amber-600"></i>
+            <span>Peta Target Pekanan Jalur A1 &amp; A2 (Acuan Kurikulum ADSY)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="bg-white rounded-xl p-3 border border-cream-200 space-y-1">
+              <div class="font-bold text-emerald-900">${escapeHtml(a1.label)}</div>
+              <div class="text-[11px] font-semibold text-amber-700">${escapeHtml(a1.targetWeeks)}</div>
+              <div class="text-[11px] text-gray-600">${escapeHtml(a1.highlight)}</div>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-cream-200 space-y-1">
+              <div class="font-bold text-emerald-900">${escapeHtml(a2.label)}</div>
+              <div class="text-[11px] font-semibold text-amber-700">${escapeHtml(a2.targetWeeks)}</div>
+              <div class="text-[11px] text-gray-600">${escapeHtml(a2.highlight)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      renderMentorTrackPanel();
+
+      const aiStrip = document.getElementById('aiRoadmapStrip');
+      if (aiStrip) {
+        aiStrip.innerHTML = `
+          <div class="flex items-center justify-between font-bold text-emerald-950">
+            <span>Target Pekanan Kurikulum</span>
+            <span class="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">A1: 20 Pekan • A2: 36 Pekan</span>
+          </div>
+          <p class="leading-relaxed text-gray-600">
+            <strong>A1:</strong> ${escapeHtml(a1.highlight)} <strong>A2:</strong> ${escapeHtml(a2.highlight)}
+          </p>
+        `;
+      }
+    }
+
+    function renderMentorTrackPanel() {
+      const panel = document.getElementById('mentorTrackPanel');
+      const cardsContainer = document.getElementById('mentorTrackDetailCards');
+      const adminPanel = document.getElementById('adminMentorTrackPanel');
+      const adminCardsContainer = document.getElementById('adminTrackDetailCards');
+      if (!panel || !cardsContainer) return;
+
+      const role = currentUser?.role || 'umum';
+      const isAdminView = !document.getElementById('adminView').classList.contains('hidden');
+      const isAttendanceView = !document.getElementById('attendanceView').classList.contains('hidden');
+      const canSeeMentorPanel = (role === 'mentor' || role === 'admin') && !isAdminView && !isAttendanceView;
+      panel.classList.toggle('hidden', !canSeeMentorPanel);
+
+      const tracks = activeMentorTrackFilter === 'ALL'
+        ? [CURRICULUM_TRACK_TARGETS.A1, CURRICULUM_TRACK_TARGETS.A2]
+        : [CURRICULUM_TRACK_TARGETS[activeMentorTrackFilter]].filter(Boolean);
+
+      ['ALL', 'A1', 'A2'].forEach(key => {
+        const active = activeMentorTrackFilter === key;
+        const activeClass = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-blue text-white transition';
+        const idleClass = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-cream-100 text-gray-700 hover:bg-cream-200 transition';
+
+        const btn = document.getElementById(`mentorTrackBtn${key}`);
+        if (btn) btn.className = active ? activeClass : idleClass;
+
+        const adminBtn = document.getElementById(`adminTrackBtn${key}`);
+        if (adminBtn) adminBtn.className = active ? activeClass : idleClass;
+      });
+
+      const buildTrackCardsHtml = (isAdminContext) => tracks.map(track => {
+        const trackModules = modules.filter(m => m.track === track.code);
+        const chips = trackModules.length
+          ? trackModules.map(m => {
+              const handler = isAdminContext
+                ? `editModule('${escapeHtml(m.id)}')`
+                : `openModuleDetail('${escapeHtml(m.id)}')`;
+              const actionHint = isAdminContext ? 'Edit' : 'Buka';
+              return `
+                <button type="button" onclick="${handler}" class="text-left text-[11px] px-2.5 py-1.5 rounded-xl bg-white hover:bg-blue-50 border border-cream-200 text-gray-800 font-semibold transition">
+                  <span class="text-brand-dark font-extrabold">${escapeHtml(m.week || '')}</span> • ${escapeHtml(m.title)} <span class="text-[10px] text-brand-blue">(${actionHint})</span>
+                </button>
+              `;
+            }).join('')
+          : '<p class="text-xs text-gray-500 italic">Belum ada modul aktif di jalur ini.</p>';
+
+        return `
+          <div class="rounded-2xl border border-cream-200 p-4 bg-cream-50/70 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${track.code === 'A1' ? 'bg-emerald-800 text-white' : 'bg-amber-600 text-white'}">Jalur ${escapeHtml(track.code)}</span>
+                <h4 class="text-sm font-extrabold text-gray-900 mt-1">${escapeHtml(track.label)}</h4>
+              </div>
+              <span class="text-[11px] font-bold text-brand-blue bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-xl shrink-0">${escapeHtml(track.targetWeeks)}</span>
+            </div>
+            <p class="text-xs text-gray-700 leading-relaxed">${escapeHtml(track.scope)}</p>
+            <div class="text-xs bg-white rounded-xl p-3 border border-cream-200 space-y-1">
+              <div class="font-bold text-emerald-900">Catatan Panduan Mentor</div>
+              <p class="text-gray-600 leading-relaxed">${escapeHtml(track.mentorNotes)}</p>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-bold text-gray-700">Modul Aktif Jalur ${escapeHtml(track.code)} (${trackModules.length}):</div>
+              <div class="flex flex-wrap gap-1.5">${chips}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (canSeeMentorPanel) {
+        cardsContainer.innerHTML = buildTrackCardsHtml(false);
+      }
+
+      if (adminPanel && adminCardsContainer) {
+        const canSeeAdminPanel = role === 'admin' && isAdminView;
+        adminPanel.classList.toggle('hidden', !canSeeAdminPanel);
+        if (canSeeAdminPanel) {
+          adminCardsContainer.innerHTML = buildTrackCardsHtml(true);
+        }
+      }
+    }
+
+    function filterMentorTrackCatalog(track) {
+      activeMentorTrackFilter = track;
+      renderMentorTrackPanel();
+    }
+
+    // Admin CRUD
+    function switchAdminTab(tab) {
+      const isMon = tab === 'monitoring';
+      const isMat = tab === 'materials';
+      const isMen = tab === 'mentors';
+      const isRec = tab === 'recap';
+      document.getElementById('adminMonitoringTab').classList.toggle('hidden', !isMon);
+      document.getElementById('adminMaterialsTab').classList.toggle('hidden', !isMat);
+      document.getElementById('adminMentorsTab').classList.toggle('hidden', !isMen);
+      document.getElementById('adminMentorsTab').classList.toggle('grid', isMen);
+      document.getElementById('adminRecapTab').classList.toggle('hidden', !isRec);
+
+      const activeBtn = 'px-4 py-2 rounded-xl text-xs font-bold bg-brand-blue text-white';
+      const idleBtn = 'px-4 py-2 rounded-xl text-xs font-bold bg-cream-100 text-gray-700';
+      document.getElementById('tabMonitoringBtn').className = isMon ? activeBtn : idleBtn;
+      document.getElementById('tabMaterialsBtn').className = isMat ? activeBtn : idleBtn;
+      document.getElementById('tabMentorsBtn').className = isMen ? activeBtn : idleBtn;
+      document.getElementById('tabRecapBtn').className = isRec ? activeBtn : idleBtn;
+      if (isMon && currentUser?.role === 'admin') {
+        renderAdminMentorPerformance();
+        renderAdminCurriculumProgress();
+        renderAdminTopModules();
+        renderAdminAttendanceAlerts();
+      }
+      if (isRec && currentUser?.role === 'admin') {
+        renderAdminRecapTab();
+      }
+    }
+
+    function addHadithInput(data = {}) {
+      const box = document.getElementById('hadithInputs');
+      const row = document.createElement('div');
+      row.className = 'hadith-row grid grid-cols-1 sm:grid-cols-3 gap-2 bg-cream-50 p-2.5 rounded-xl border border-cream-200';
+      row.innerHTML = `
+        <input type="text" placeholder="Perawi (HR. Bukhari)" value="${escapeHtml(data.narrator || '')}" class="h-narrator px-2.5 py-1.5 rounded-lg bg-white border border-cream-200 text-xs" />
+        <input type="text" placeholder="Ringkasan hadits" value="${escapeHtml(data.summary || '')}" class="h-summary px-2.5 py-1.5 rounded-lg bg-white border border-cream-200 text-xs" />
+        <div class="flex gap-1">
+          <select class="h-strength flex-1 px-2 py-1.5 rounded-lg bg-white border border-cream-200 text-xs">
+            <option value="Kuat" ${data.strength === 'Kuat' ? 'selected' : ''}>Kuat</option>
+            <option value="Lemah" ${data.strength === 'Lemah' ? 'selected' : ''}>Lemah</option>
+          </select>
+          <button type="button" onclick="this.closest('.hadith-row').remove()" class="px-2 text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      `;
+      box.appendChild(row);
+    }
+
+    function addActionInput(val = '') {
+      const box = document.getElementById('actionInputs');
+      const row = document.createElement('div');
+      row.className = 'action-row flex gap-2';
+      row.innerHTML = `
+        <input type="text" placeholder="Langkah aksi 7 hari" value="${escapeHtml(val)}" class="a-text flex-1 px-3 py-1.5 rounded-xl bg-cream-50 border border-cream-200 text-xs" />
+        <button type="button" onclick="this.closest('.action-row').remove()" class="px-2.5 text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>
+      `;
+      box.appendChild(row);
+    }
+
+    function resetModuleForm() {
+      document.getElementById('moduleForm').reset();
+      document.getElementById('editModuleId').value = '';
+      document.getElementById('formTitle').textContent = 'Tambah Modul Baru';
+      document.getElementById('hadithInputs').innerHTML = '';
+      document.getElementById('actionInputs').innerHTML = '';
+      addHadithInput({ narrator: 'HR. Bukhari & Muslim', summary: '', strength: 'Kuat' });
+      addActionInput('');
+    }
+
+    function handleModuleSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editModuleId').value;
+      const hadiths = [...document.querySelectorAll('.hadith-row')].map(r => ({
+        narrator: r.querySelector('.h-narrator').value.trim(),
+        summary: r.querySelector('.h-summary').value.trim(),
+        strength: r.querySelector('.h-strength').value,
+        grade: r.querySelector('.h-strength').value === 'Kuat' ? 'Prioritas Shahih/Hasan' : 'Catatan Rujukan'
+      })).filter(h => h.narrator || h.summary);
+
+      const action_plan = [...document.querySelectorAll('.a-text')].map(i => i.value.trim()).filter(Boolean);
+
+      const payload = {
+        id: editId || `mod-${Date.now()}`,
+        track: document.getElementById('modTrack').value,
+        week: document.getElementById('modWeek').value.trim(),
+        category: document.getElementById('modCategory').value.trim(),
+        title: document.getElementById('modTitle').value.trim(),
+        summary: document.getElementById('modSummary').value.trim(),
+        ayat_arab: document.getElementById('modAyatArab').value.trim(),
+        dalil: document.getElementById('modDalil').value.trim(),
+        modern_context: document.getElementById('modContext').value.trim(),
+        daily_application: document.getElementById('modDaily').value.trim(),
+        hadiths,
+        action_plan: action_plan.length ? action_plan : ['Praktikkan ringkasan materi pekan ini'],
+        reflection: document.getElementById('modReflection').value.trim()
+      };
+
+      if (editId) {
+        modules = modules.map(m => m.id === editId ? payload : m);
+      } else {
+        modules.unshift(payload);
+      }
+
+      saveJson(STORAGE_KEYS.MODULES, modules);
+      renderCategoryFilter();
+      renderModulesGrid();
+      renderAdminModulesList();
+      renderMentorTrackPanel();
+      resetModuleForm();
+      showToast('Modul berhasil disimpan.');
+    }
+
+    function editModule(id) {
+      const m = modules.find(x => x.id === id);
+      if (!m) return;
+      switchAdminTab('materials');
+      document.getElementById('editModuleId').value = m.id;
+      document.getElementById('formTitle').textContent = 'Edit Modul';
+      document.getElementById('modTrack').value = m.track || 'A1';
+      document.getElementById('modWeek').value = m.week || '';
+      document.getElementById('modCategory').value = m.category || '';
+      document.getElementById('modTitle').value = m.title || '';
+      document.getElementById('modSummary').value = m.summary || '';
+      document.getElementById('modAyatArab').value = m.ayat_arab || '';
+      document.getElementById('modDalil').value = m.dalil || '';
+      document.getElementById('modContext').value = m.modern_context || '';
+      document.getElementById('modDaily').value = m.daily_application || '';
+      document.getElementById('modReflection').value = m.reflection || '';
+
+      document.getElementById('hadithInputs').innerHTML = '';
+      (m.hadiths || []).forEach(h => addHadithInput(h));
+      if (!(m.hadiths || []).length) addHadithInput();
+
+      document.getElementById('actionInputs').innerHTML = '';
+      (m.action_plan || []).forEach(a => addActionInput(a));
+      if (!(m.action_plan || []).length) addActionInput('');
+    }
+
+    function deleteModule(id) {
+      modules = modules.filter(m => m.id !== id);
+      saveJson(STORAGE_KEYS.MODULES, modules);
+      renderCategoryFilter();
+      renderModulesGrid();
+      renderAdminModulesList();
+      renderMentorTrackPanel();
+      showToast('Modul dihapus.');
+    }
+
+    function renderAdminModulesList() {
+      document.getElementById('adminModuleCount').textContent = modules.length;
+      document.getElementById('adminModulesList').innerHTML = modules.map(m => `
+        <div class="rounded-2xl border border-cream-200 p-3.5 bg-cream-50 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold text-brand-dark">${escapeHtml(m.track)} • ${escapeHtml(m.week || '')} • ${escapeHtml(m.category)}</div>
+            <div class="text-sm font-extrabold text-gray-900 truncate">${escapeHtml(m.title)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="editModule('${escapeHtml(m.id)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-cream-200 text-xs font-bold text-gray-700 hover:bg-cream-100">Edit</button>
+            <button type="button" onclick="deleteModule('${escapeHtml(m.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleMentorSubmit(e) {
+      e.preventDefault();
+      mentors.push({
+        id: 'm-' + Date.now(),
+        name: document.getElementById('mentorName').value.trim(),
+        email: document.getElementById('mentorEmail').value.trim().toLowerCase(),
+        password: document.getElementById('mentorPassword').value,
+        track: document.getElementById('mentorTrack').value,
+        active: true
+      });
+      saveJson(STORAGE_KEYS.MENTORS, mentors);
+      document.getElementById('mentorForm').reset();
+      renderAdminMentorsList();
+      showToast('Akun mentor ditambahkan.');
+    }
+
+    function toggleMentorActive(id) {
+      mentors = mentors.map(m => m.id === id ? { ...m, active: m.active === false ? true : false } : m);
+      saveJson(STORAGE_KEYS.MENTORS, mentors);
+      renderAdminMentorsList();
+    }
+
+    function deleteMentor(id) {
+      mentors = mentors.filter(m => m.id !== id);
+      saveJson(STORAGE_KEYS.MENTORS, mentors);
+      renderAdminMentorsList();
+      showToast('Akun mentor dihapus.');
+    }
+
+    function renderAdminMentorsList() {
+      document.getElementById('adminMentorsList').innerHTML = mentors.map(m => `
+        <div class="rounded-2xl border border-cream-200 p-3.5 bg-cream-50 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-extrabold text-gray-900">${escapeHtml(m.name)} <span class="text-[11px] font-bold text-brand-blue">(${escapeHtml(m.track)})</span></div>
+            <div class="text-xs text-gray-500">${escapeHtml(m.email)} • Status: ${m.active === false ? 'Nonaktif' : 'Aktif'}</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="toggleMentorActive('${escapeHtml(m.id)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-cream-200 text-xs font-bold">${m.active === false ? 'Aktifkan' : 'Nonaktifkan'}</button>
+            <button type="button" onclick="deleteMentor('${escapeHtml(m.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function exportJson() {
+      const data = { program: 'ADSY 2027', exportedAt: new Date().toISOString(), modules, mentors, attendanceRecords, participants };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `adsy_2027_backup_lengkap_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON lengkap berhasil diunduh.');
+    }
+
+    function importJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.modules)) {
+            modules = parsed.modules;
+            saveJson(STORAGE_KEYS.MODULES, modules);
+          }
+          if (Array.isArray(parsed.mentors)) {
+            mentors = parsed.mentors;
+            saveJson(STORAGE_KEYS.MENTORS, mentors);
+          }
+          if (Array.isArray(parsed.attendanceRecords)) {
+            attendanceRecords = parsed.attendanceRecords;
+            saveJson(STORAGE_KEYS.ATTENDANCE, attendanceRecords);
+          }
+          if (Array.isArray(parsed.participants)) {
+            participants = parsed.participants;
+            saveJson(STORAGE_KEYS.PARTICIPANTS, participants);
+          }
+          renderCategoryFilter();
+          renderModulesGrid();
+          renderAdminModulesList();
+          renderAdminMentorsList();
+          renderMentorTrackPanel();
+          if (currentUser?.role === 'admin') {
+            renderAdminTopModules();
+            renderAdminMentorPerformance();
+            renderAdminCurriculumProgress();
+            renderAdminAttendanceAlerts();
+            renderAdminRecapTab();
+          }
+          showToast('Import JSON lengkap berhasil.');
+        } catch {
+          showToast('Format JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // AI Drawer
+    function updateAiModeBadge() {
+      const badge = document.getElementById('aiModeBadge');
+      if (!badge) return;
+      const hasKey = !!(localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
+      if (hasKey) {
+        badge.textContent = 'Gemini Live';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
+      } else {
+        badge.textContent = 'Mode Cerdas Lokal';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+      }
+    }
+
+    function openAiDrawer(moduleId = null) {
+      const role = currentUser?.role || 'umum';
+      if (role !== 'mentor' && role !== 'admin') {
+        showToast('Diskusi AI Mentor khusus untuk Mentor & Admin.');
+        return;
+      }
+      const targetId = moduleId || (!document.getElementById('detailView').classList.contains('hidden') ? currentDetailId : null);
+      if (targetId) {
+        const mod = modules.find(m => m.id === targetId);
+        if (mod) {
+          activeAiModuleId = mod.id;
+          setAiTrackContext(mod.track || 'ALL');
+          const lastText = aiHistory[aiHistory.length - 1]?.text || '';
+          if (!lastText.includes(mod.title)) {
+            aiHistory.push({ role: 'assistant', text: `Konteks aktif: ${mod.title} (${mod.track} • ${mod.week || ''}). Silakan ajukan pertanyaan yang ingin dibahas untuk halaqah.` });
+          }
+        }
+      }
+      updateAiModeBadge();
+      document.getElementById('aiDrawer').classList.remove('translate-x-full');
+      renderAiMessages();
+    }
+
+    function closeAiDrawer() {
+      document.getElementById('aiDrawer').classList.add('translate-x-full');
+    }
+
+    function setAiTrackContext(track) {
+      activeAiTrackContext = track;
+      if (activeAiModuleId) {
+        const activeMod = modules.find(m => m.id === activeAiModuleId);
+        if (activeMod && track !== 'ALL' && activeMod.track !== track) {
+          activeAiModuleId = null;
+        }
+      }
+      ['ALL', 'A1', 'A2'].forEach(key => {
+        const chip = document.getElementById(`aiTrackChip${key}`);
+        if (!chip) return;
+        chip.className = key === track
+          ? 'px-2.5 py-0.5 rounded-full font-bold bg-brand-blue text-white'
+          : 'px-2.5 py-0.5 rounded-full font-bold bg-white border border-cream-200 text-gray-700';
+      });
+    }
+
+    function renderAiMessages() {
+      document.getElementById('aiMessages').innerHTML = aiHistory.map(msg => {
+        if (msg.role === 'user') {
+          return `
+            <div class="rounded-2xl p-3 text-xs leading-relaxed whitespace-pre-line bg-brand-blue text-white ml-8 shadow-sm">
+              ${escapeHtml(msg.text)}
+            </div>
+          `;
+        }
+        return `
+          <div class="rounded-2xl p-3.5 text-xs leading-relaxed bg-white border border-cream-200 text-gray-800 mr-3 shadow-sm space-y-2">
+            ${formatAiMessageHtml(msg.text)}
+          </div>
+        `;
+      }).join('');
+      const box = document.getElementById('aiMessages');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function formatAiMessageHtml(text) {
+      const safe = escapeHtml(text || '');
+      const lines = safe.split('\n');
+      const blocks = [];
+      let listItems = [];
+
+      const applyInlineBold = (str) => str.replace(/\*\*(.+?)\*\*/g, '<strong class="font-extrabold text-gray-900">$1</strong>');
+
+      const flushList = () => {
+        if (listItems.length) {
+          blocks.push(`<ul class="list-disc pl-4 space-y-1 text-gray-700">${listItems.join('')}</ul>`);
+          listItems = [];
+        }
+      };
+
+      lines.forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) {
+          flushList();
+          return;
+        }
+        if (line.startsWith('• ') || line.startsWith('- ') || line.startsWith('* ')) {
+          listItems.push(`<li>${applyInlineBold(line.slice(2))}</li>`);
+          return;
+        }
+        flushList();
+        if (line.startsWith('**') && line.endsWith('**')) {
+          blocks.push(`<div class="pt-1 text-[11px] font-extrabold uppercase tracking-wide text-brand-dark border-t border-cream-100 first:border-t-0 first:pt-0">${line.slice(2, -2)}</div>`);
+        } else {
+          blocks.push(`<p class="text-gray-700 leading-relaxed">${applyInlineBold(line)}</p>`);
+        }
+      });
+      flushList();
+      return blocks.join('');
+    }
+
+    function openApiKeyModal() {
+      document.getElementById('geminiApiKeyInput').value = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
+      document.getElementById('apiKeyModal').classList.remove('hidden');
+    }
+    function closeApiKeyModal() {
+      document.getElementById('apiKeyModal').classList.add('hidden');
+    }
+    function saveApiKey() {
+      localStorage.setItem(STORAGE_KEYS.API_KEY, document.getElementById('geminiApiKeyInput').value.trim());
+      updateAiModeBadge();
+      closeApiKeyModal();
+      showToast('API Key disimpan.');
+    }
+
+    async function handleAiSend(e) {
+      e.preventDefault();
+      const input = document.getElementById('aiInput');
+      const text = (input.value || '').trim();
+      if (!text) return;
+
+      aiHistory.push({ role: 'user', text });
+      input.value = '';
+      renderAiMessages();
+
+      const apiKey = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
+      const scopedModules = activeAiTrackContext === 'ALL'
+        ? modules
+        : modules.filter(m => m.track === activeAiTrackContext);
+      const activeMod = activeAiModuleId ? modules.find(m => m.id === activeAiModuleId) : null;
+      const activeModPrompt = activeMod
+        ? `Modul yang sedang dibuka: ${activeMod.title} (${activeMod.track} • ${activeMod.week || ''}) — Dalil: ${activeMod.dalil}`
+        : 'Tidak ada modul spesifik yang sedang dibuka.';
+      const contextText = scopedModules
+        .slice(0, 6)
+        .map(m => `- [${m.track} ${m.week || ''}] ${m.title}: ${m.dalil}`)
+        .join('\n');
+
+      const systemPrompt = `Anda adalah Asisten Diskusi AI Mentor ADSY 2027. Fokus jalur aktif: ${activeAiTrackContext}.
+Jawab langsung, informatif, dan solutif sesuai pertanyaan pengguna dalam bahasa Indonesia yang hangat, jelas, dan nyaman dibaca.
+WAJIB gunakan susunan format berikut (pakai baris kosong antar bagian):
+**Inti Jawaban**
+(1-2 kalimat yang langsung menjawab pertanyaan pengguna sesuai konteks modul)
+
+**Langkah Praktis**
+• (poin solusi 1 yang konkret & mudah diterapkan)
+• (poin solusi 2 yang konkret & mudah diterapkan)
+• (poin solusi 3 jika relevan)
+
+**Landasan Dalil**
+(sebutkan ayat atau hadits yang relevan dari konteks kurikulum)
+
+**Pertanyaan Pemantik**
+(1 pertanyaan reflektif singkat untuk menghidupkan diskusi halaqah)
+${activeModPrompt}
+Target Pekanan Jalur A1: ${CURRICULUM_TRACK_TARGETS.A1.targetWeeks} (${CURRICULUM_TRACK_TARGETS.A1.scope})
+Target Pekanan Jalur A2: ${CURRICULUM_TRACK_TARGETS.A2.targetWeeks} (${CURRICULUM_TRACK_TARGETS.A2.scope})
+${contextText}
+Guardrail: Jangan mengeluarkan fatwa hukum mutlak. Untuk persoalan fikih spesifik, sarankan peserta merujuk ustadz atau pembimbing halaqah.`;
+
+      if (!apiKey) {
+        const reply = buildLocalMentorReply(text, scopedModules);
+        aiHistory.push({ role: 'assistant', text: reply });
+        renderAiMessages();
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] }
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || buildLocalMentorReply(text, scopedModules);
+        aiHistory.push({ role: 'assistant', text: reply });
+      } catch {
+        aiHistory.push({ role: 'assistant', text: buildLocalMentorReply(text, scopedModules) });
+      }
+      renderAiMessages();
+    }
+
+    function buildLocalMentorReply(question, scopedModules) {
+      const q = question.toLowerCase();
+      const stopWords = new Set(['yang', 'dan', 'di', 'ke', 'dari', 'untuk', 'dengan', 'adalah', 'ini', 'itu', 'pada', 'juga', 'atau', 'apa', 'bagaimana', 'mengapa', 'kenapa', 'kapan', 'siapa', 'bisa', 'agar', 'supaya', 'kita', 'kamu', 'saya', 'aku', 'dalam', 'sebagai', 'tidak', 'yg', 'nya', 'membangun', 'tentang', 'soal', 'cara']);
+      const keywords = q
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .split(/\s+/)
+        .filter(w => w.length >= 3 && !stopWords.has(w));
+
+      if (q.includes('pekan') || q.includes('target') || q.includes('jadwal') || q.includes('kurikulum')) {
+        const a1 = CURRICULUM_TRACK_TARGETS.A1;
+        const a2 = CURRICULUM_TRACK_TARGETS.A2;
+        if (activeAiTrackContext === 'A1') {
+          return [
+            '**Inti Jawaban**',
+            `Target kurikulum **Jalur A1** adalah **${a1.targetWeeks}**.`,
+            '',
+            '**Fokus & Langkah Praktis**',
+            `• ${a1.highlight}`,
+            `• Tips Mentor: ${a1.mentorNotes}`,
+            '',
+            '**Pertanyaan Pemantik**',
+            'Target pekanan mana di Jalur A1 yang saat ini paling perlu diprioritaskan di kelompokmu?'
+          ].join('\n');
+        }
+        if (activeAiTrackContext === 'A2') {
+          return [
+            '**Inti Jawaban**',
+            `Target kurikulum **Jalur A2** adalah **${a2.targetWeeks}**.`,
+            '',
+            '**Fokus & Langkah Praktis**',
+            `• ${a2.highlight}`,
+            `• Tips Mentor: ${a2.mentorNotes}`,
+            '',
+            '**Pertanyaan Pemantik**',
+            'Bagian mana dari target Jalur A2 yang bisa mulai dievaluasi bersama peserta pekan ini?'
+          ].join('\n');
+        }
+        return [
+          '**Inti Jawaban**',
+          'Berikut ringkasan target pekanan kurikulum **ADSY 2027** untuk kedua jalur:',
+          '',
+          '**Rincian Jalur**',
+          `• **A1 (${a1.targetWeeks})**: ${a1.highlight}`,
+          `• **A2 (${a2.targetWeeks})**: ${a2.highlight}`,
+          '',
+          '**Pertanyaan Pemantik**',
+          'Ingin memfokuskan pembahasan ke jadwal atau modul **Jalur A1** atau **Jalur A2**?'
+        ].join('\n');
+      }
+
+      // 1. Kunci ke modul yang sedang dibuka jika ada
+      const activeMod = activeAiModuleId ? modules.find(m => m.id === activeAiModuleId) : null;
+      let targetMod = activeMod;
+
+      // 2. Jika tidak sedang membuka modul tertentu, cari modul dengan skor kata kunci tertinggi
+      if (!targetMod && scopedModules.length) {
+        let bestScore = -1;
+        scopedModules.forEach(m => {
+          const hay = `${m.title} ${m.summary} ${(m.key_points || []).join(' ')} ${m.modern_context} ${m.daily_application || ''} ${m.dalil} ${(m.action_plan || []).join(' ')}`.toLowerCase();
+          let score = 0;
+          keywords.forEach(kw => {
+            if (hay.includes(kw)) score += 2;
+            if ((m.title || '').toLowerCase().includes(kw)) score += 3;
+          });
+          if (score > bestScore) {
+            bestScore = score;
+            targetMod = m;
+          }
+        });
+      }
+
+      if (!targetMod) {
+        return [
+          '**Inti Jawaban**',
+          'Belum ada modul yang sesuai untuk menjawab pertanyaan ini.',
+          '',
+          '**Langkah Praktis**',
+          '• Buka salah satu modul **Jalur A1** atau **Jalur A2** terlebih dahulu agar AI terkunci pada konteks yang tepat.',
+          '• Atau tulis kata kunci topik yang lebih spesifik (misalnya: *kejujuran*, *burnout*, *janji*, *qiyamul lail*).'
+        ].join('\n');
+      }
+
+      // 3. Cari poin paling relevan dari modul terpilih berdasarkan kata kunci
+      const keyPoints = Array.isArray(targetMod.key_points) ? targetMod.key_points : [];
+      const matchedPoints = keyPoints.filter(kp => keywords.some(kw => kp.toLowerCase().includes(kw)));
+      const pointsToShow = matchedPoints.length ? matchedPoints : keyPoints.slice(0, 2);
+
+      const practicalBullets = [];
+      pointsToShow.forEach(p => practicalBullets.push(`• ${p}`));
+      if (targetMod.daily_application) {
+        practicalBullets.push(`• **Penerapan nyata:** ${targetMod.daily_application}`);
+      }
+      if (Array.isArray(targetMod.action_plan) && targetMod.action_plan.length) {
+        practicalBullets.push(`• **Aksi 7 hari:** ${targetMod.action_plan[0]}`);
+      }
+
+      const introLine = matchedPoints.length
+        ? `Mengacu pada modul **${targetMod.title}** (${targetMod.track} • ${targetMod.week || ''}), poin yang paling menjawab pertanyaanmu ada pada penerapan nilai inti berikut:`
+        : `Berdasarkan modul **${targetMod.title}** (${targetMod.track} • ${targetMod.week || ''}), berikut panduan praktis yang bisa langsung dibahas di halaqah:`;
+
+      const sections = [
+        '**Inti Jawaban**',
+        introLine,
+        '',
+        '**Langkah Praktis**',
+        ...practicalBullets,
+        '',
+        '**Landasan Dalil**',
+        targetMod.dalil,
+        '',
+        '**Pertanyaan Pemantik**',
+        targetMod.reflection || 'Langkah kecil mana yang paling realistis untuk mulai dipraktikkan pekan ini?'
+      ];
+
+      return sections.join('\n');
+    }
+
+    // Attendance Feature (Admin & Mentor only)
+    function initAttendanceView() {
+      const dateInput = document.getElementById('attDate');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().split('T')[0];
+      }
+      const mentorInput = document.getElementById('attMentorName');
+      if (mentorInput && !mentorInput.value) {
+        mentorInput.value = currentUser?.name || '';
+      }
+      populateAttendanceModules();
+      renderAttendanceChecklist();
+      renderAttendanceHistory();
+    }
+
+    function populateAttendanceModules() {
+      const track = document.getElementById('attTrack').value;
+      const select = document.getElementById('attModule');
+      const filtered = modules.filter(m => m.track === track);
+      if (!filtered.length) {
+        select.innerHTML = '<option value="">Belum ada modul pada jalur ini</option>';
+        return;
+      }
+      select.innerHTML = filtered.map(m => `<option value="${escapeHtml(m.title)}">[${escapeHtml(m.week || '')}] ${escapeHtml(m.title)}</option>`).join('');
+    }
+
+    function addAttendanceParticipant() {
+      const input = document.getElementById('newParticipantName');
+      const name = (input.value || '').trim();
+      if (!name) return;
+      if (participants.some(p => p.toLowerCase() === name.toLowerCase())) {
+        showToast('Nama peserta sudah ada di daftar.');
+        return;
+      }
+      participants.push(name);
+      saveJson(STORAGE_KEYS.PARTICIPANTS, participants);
+      input.value = '';
+      renderAttendanceChecklist();
+      showToast('Peserta ditambahkan.');
+    }
+
+    function removeAttendanceParticipant(index) {
+      participants.splice(index, 1);
+      saveJson(STORAGE_KEYS.PARTICIPANTS, participants);
+      renderAttendanceChecklist();
+    }
+
+    function renderAttendanceChecklist() {
+      const box = document.getElementById('attendanceChecklist');
+      if (!participants.length) {
+        box.innerHTML = '<p class="text-xs text-gray-500 italic">Belum ada peserta. Tambahkan nama peserta di atas.</p>';
+        return;
+      }
+      box.innerHTML = participants.map((name, idx) => `
+        <div class="att-row flex flex-wrap items-center justify-between gap-2 bg-cream-50 border border-cream-200 rounded-xl px-3 py-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded-full bg-brand-blue/10 text-brand-dark text-[11px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+            <span class="att-name text-xs font-bold text-gray-800 truncate">${escapeHtml(name)}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select class="att-status px-2.5 py-1 rounded-lg bg-white border border-cream-200 text-xs font-semibold">
+              <option value="Hadir">Hadir</option>
+              <option value="Izin">Izin</option>
+              <option value="Sakit">Sakit</option>
+              <option value="Alpa">Alpa</option>
+            </select>
+            <button type="button" onclick="removeAttendanceParticipant(${idx})" title="Hapus peserta" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded-lg text-xs">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleAttendanceSubmit(e) {
+      e.preventDefault();
+      const rows = [...document.querySelectorAll('.att-row')];
+      if (!rows.length) {
+        showToast('Tambahkan minimal 1 peserta terlebih dahulu.');
+        return;
+      }
+      const entries = rows.map(r => ({
+        name: r.querySelector('.att-name').textContent.trim(),
+        status: r.querySelector('.att-status').value
+      }));
+      const mentorName = (document.getElementById('attMentorName').value || '').trim() || (currentUser?.name || 'Mentor');
+      const record = {
+        id: 'att-' + Date.now(),
+        date: document.getElementById('attDate').value,
+        track: document.getElementById('attTrack').value,
+        moduleTitle: document.getElementById('attModule').value,
+        mentor: mentorName,
+        notes: document.getElementById('attNotes').value.trim(),
+        followUp: (document.getElementById('attFollowUp')?.value || '').trim(),
+        entries
+      };
+      attendanceRecords.unshift(record);
+      saveJson(STORAGE_KEYS.ATTENDANCE, attendanceRecords);
+      document.getElementById('attNotes').value = '';
+      if (document.getElementById('attFollowUp')) document.getElementById('attFollowUp').value = '';
+      renderAttendanceHistory();
+      if (currentUser?.role === 'admin') {
+        renderAdminTopModules();
+        renderAdminMentorPerformance();
+        renderAdminCurriculumProgress();
+        renderAdminAttendanceAlerts();
+      }
+      showToast('Presensi pertemuan berhasil disimpan.');
+    }
+
+    function deleteAttendanceRecord(id) {
+      attendanceRecords = attendanceRecords.filter(r => r.id !== id);
+      saveJson(STORAGE_KEYS.ATTENDANCE, attendanceRecords);
+      renderAttendanceHistory();
+      if (currentUser?.role === 'admin') {
+        renderAdminTopModules();
+        renderAdminMentorPerformance();
+        renderAdminCurriculumProgress();
+        renderAdminAttendanceAlerts();
+      }
+      showToast('Catatan presensi dihapus.');
+    }
+
+    function getFilteredAttendanceRecords() {
+      const track = (document.getElementById('attFilterTrack')?.value || 'ALL');
+      const mentorQuery = (document.getElementById('attFilterMentor')?.value || '').toLowerCase().trim();
+      const start = (document.getElementById('attFilterStart')?.value || '');
+      const end = (document.getElementById('attFilterEnd')?.value || '');
+
+      return attendanceRecords.filter(rec => {
+        const matchTrack = track === 'ALL' || rec.track === track;
+        const matchMentor = !mentorQuery || (rec.mentor || '').toLowerCase().includes(mentorQuery);
+        const matchStart = !start || (rec.date && rec.date >= start);
+        const matchEnd = !end || (rec.date && rec.date <= end);
+        return matchTrack && matchMentor && matchStart && matchEnd;
+      });
+    }
+
+    function exportAttendanceCsv() {
+      const role = currentUser?.role || 'umum';
+      if (role !== 'admin') {
+        showToast('Export CSV khusus akun Admin.');
+        return;
+      }
+      const rows = getFilteredAttendanceRecords();
+      if (!rows.length) {
+        showToast('Tidak ada data presensi untuk diexport.');
+        return;
+      }
+      const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['Tanggal', 'Jalur', 'Mentor', 'Materi', 'Hadir', 'Izin', 'Sakit', 'Alpa', 'Catatan', 'Tindak Lanjut'];
+      const lines = [header.join(',')];
+      rows.forEach(rec => {
+        const counts = { Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0 };
+        (rec.entries || []).forEach(en => {
+          if (counts[en.status] !== undefined) counts[en.status] += 1;
+        });
+        lines.push([
+          csvEscape(rec.date || ''),
+          csvEscape(rec.track || ''),
+          csvEscape(rec.mentor || ''),
+          csvEscape(rec.moduleTitle || ''),
+          counts.Hadir,
+          counts.Izin,
+          counts.Sakit,
+          counts.Alpa,
+          csvEscape(rec.notes || ''),
+          csvEscape(rec.followUp || '')
+        ].join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rekap_presensi_adsy_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Rekap presensi CSV berhasil diunduh.');
+    }
+
+    function renderAttendanceHistory() {
+      const countEl = document.getElementById('attendanceHistoryCount');
+      const listEl = document.getElementById('attendanceHistoryList');
+      if (!countEl || !listEl) return;
+
+      const filtered = getFilteredAttendanceRecords();
+      countEl.textContent = filtered.length;
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="rounded-2xl border border-dashed border-cream-200 p-6 text-center text-xs text-gray-500">Belum ada riwayat presensi yang cocok dengan filter.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(rec => {
+        const entries = rec.entries || [];
+        const counts = { Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0 };
+        entries.forEach(en => {
+          if (counts[en.status] !== undefined) counts[en.status] += 1;
+        });
+        return `
+          <div class="rounded-2xl border border-cream-200 bg-cream-50 p-3.5 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                  <span class="px-2 py-0.5 rounded-full ${rec.track === 'A1' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">Jalur ${escapeHtml(rec.track || '')}</span>
+                  <span class="text-gray-500">${escapeHtml(rec.date || '-')}</span>
+                </div>
+                <div class="text-xs font-extrabold text-gray-900 mt-1">${escapeHtml(rec.moduleTitle || '-')}</div>
+                <div class="text-[11px] text-gray-600">Mentor: <span class="font-semibold">${escapeHtml(rec.mentor || '-')}</span></div>
+              </div>
+              <button type="button" onclick="deleteAttendanceRecord('${escapeHtml(rec.id)}')" title="Hapus catatan" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded-lg text-xs shrink-0">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+              <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Hadir: ${counts.Hadir}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">Izin: ${counts.Izin}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">Sakit: ${counts.Sakit}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">Alpa: ${counts.Alpa}</span>
+            </div>
+            ${rec.notes ? `<p class="text-[11px] text-gray-600 bg-white rounded-xl p-2 border border-cream-200 italic">"${escapeHtml(rec.notes)}"</p>` : ''}
+            ${rec.followUp ? `<p class="text-[11px] text-rose-800 bg-rose-50 rounded-xl p-2 border border-rose-200"><i class="fa-solid fa-flag mr-1"></i><strong>Tindak Lanjut:</strong> ${escapeHtml(rec.followUp)}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminTopModules() {
+      const listEl = document.getElementById('adminTopModulesList');
+      const totalEl = document.getElementById('adminTopModulesTotalSessions');
+      if (!listEl || !totalEl) return;
+
+      const totalSessions = attendanceRecords.length;
+      totalEl.textContent = `${totalSessions} Sesi Tercatat`;
+
+      if (!totalSessions) {
+        listEl.innerHTML = '<div class="col-span-full rounded-2xl border border-dashed border-cream-200 p-5 text-center text-xs text-gray-500">Belum ada data presensi untuk menampilkan peringkat materi terpopuler.</div>';
+        return;
+      }
+
+      const map = {};
+      attendanceRecords.forEach(rec => {
+        const key = (rec.moduleTitle || 'Materi Tidak Diketahui').trim();
+        if (!map[key]) {
+          map[key] = { title: key, track: rec.track || '-', count: 0, lastDate: '' };
+        }
+        map[key].count += 1;
+        if (rec.date && rec.date > map[key].lastDate) map[key].lastDate = rec.date;
+      });
+
+      const ranked = Object.values(map).sort((a, b) => b.count - a.count);
+
+      listEl.innerHTML = ranked.map((item, idx) => {
+        const pct = Math.round((item.count / totalSessions) * 100);
+        const modObj = modules.find(m => m.title === item.title);
+        return `
+          <div class="rounded-2xl border border-cream-200 bg-cream-50 p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                  <span class="px-2 py-0.5 rounded-full bg-brand-blue text-white">#${idx + 1}</span>
+                  <span class="px-2 py-0.5 rounded-full ${item.track === 'A1' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">Jalur ${escapeHtml(item.track)}</span>
+                </div>
+                <h4 class="text-xs font-extrabold text-gray-900 mt-1.5 leading-snug">${escapeHtml(item.title)}</h4>
+              </div>
+              <span class="text-xs font-extrabold text-brand-dark shrink-0">${item.count}x</span>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-gray-600">Proporsi Sesi</span>
+                <span class="font-bold text-gray-800">${pct}%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-cream-200 overflow-hidden">
+                <div class="h-full bg-brand-blue rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-1 text-[11px] text-gray-500">
+              <span>Terakhir: <strong class="text-gray-700">${escapeHtml(item.lastDate || '-')}</strong></span>
+              ${modObj ? `<button type="button" onclick="editModule('${escapeHtml(modObj.id)}')" class="font-bold text-brand-blue hover:underline">Edit Modul</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminMentorPerformance() {
+      const listEl = document.getElementById('adminMentorPerformanceList');
+      const countEl = document.getElementById('adminMentorPerfCount');
+      if (!listEl || !countEl) return;
+
+      if (!attendanceRecords.length) {
+        countEl.textContent = '0 Mentor Tercatat';
+        listEl.innerHTML = '<div class="col-span-full rounded-2xl border border-dashed border-cream-200 p-5 text-center text-xs text-gray-500">Belum ada data presensi untuk menghitung kinerja mentor.</div>';
+        return;
+      }
+
+      const map = {};
+      attendanceRecords.forEach(rec => {
+        const name = (rec.mentor || 'Tanpa Nama').trim();
+        if (!map[name]) {
+          map[name] = { name, sessions: 0, present: 0, totalEntries: 0, lastDate: '', tracks: new Set() };
+        }
+        map[name].sessions += 1;
+        if (rec.track) map[name].tracks.add(rec.track);
+        if (rec.date && rec.date > map[name].lastDate) map[name].lastDate = rec.date;
+        (rec.entries || []).forEach(entry => {
+          map[name].totalEntries += 1;
+          if (entry.status === 'Hadir') map[name].present += 1;
+        });
+      });
+
+      const list = Object.values(map).sort((a, b) => b.sessions - a.sessions);
+      countEl.textContent = `${list.length} Mentor Aktif`;
+
+      listEl.innerHTML = list.map(m => {
+        const rate = m.totalEntries ? Math.round((m.present / m.totalEntries) * 100) : 0;
+        const tracksText = [...m.tracks].join(', ') || '-';
+        return `
+          <div class="rounded-2xl border border-cream-200 bg-cream-50 p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-extrabold text-gray-900">${escapeHtml(m.name)}</h4>
+                <p class="text-[11px] text-gray-500">Jalur: ${escapeHtml(tracksText)}</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">${m.sessions} Sesi</span>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-gray-600">Rata-rata Kehadiran</span>
+                <span class="font-extrabold text-brand-dark">${rate}%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-cream-200 overflow-hidden">
+                <div class="h-full bg-emerald-600 rounded-full" style="width: ${rate}%"></div>
+              </div>
+            </div>
+            <div class="text-[11px] text-gray-500 pt-1">
+              Terakhir: <strong class="text-gray-700">${escapeHtml(m.lastDate || '-')}</strong>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminCurriculumProgress() {
+      const listEl = document.getElementById('adminCurriculumProgressList');
+      if (!listEl) return;
+
+      const discussedTitles = new Set(attendanceRecords.map(rec => (rec.moduleTitle || '').trim()).filter(Boolean));
+
+      listEl.innerHTML = ['A1', 'A2'].map(trackCode => {
+        const trackModules = modules.filter(m => m.track === trackCode);
+        const total = trackModules.length;
+        const done = trackModules.filter(m => discussedTitles.has(m.title)).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+
+        const chips = trackModules.map(m => {
+          const isDone = discussedTitles.has(m.title);
+          return `
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold border ${isDone ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-white text-gray-500 border-cream-200'}">
+              <i class="fa-solid ${isDone ? 'fa-circle-check text-emerald-600' : 'fa-regular fa-circle text-gray-300'}"></i>
+              ${escapeHtml(m.week || '')} • ${escapeHtml(m.title)}
+            </span>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl border border-cream-200 bg-cream-50 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${trackCode === 'A1' ? 'bg-emerald-800 text-white' : 'bg-amber-600 text-white'}">Jalur ${trackCode}</span>
+              <span class="text-xs font-extrabold text-brand-dark">${done}/${total} Materi (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-cream-200 overflow-hidden">
+              <div class="h-full ${trackCode === 'A1' ? 'bg-emerald-600' : 'bg-amber-500'} rounded-full" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pr-1">${chips || '<p class="text-xs text-gray-500 italic">Belum ada modul.</p>'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminAttendanceAlerts() {
+      const listEl = document.getElementById('adminAttendanceAlertsList');
+      const countEl = document.getElementById('adminAlertCount');
+      if (!listEl || !countEl) return;
+
+      const map = {};
+      attendanceRecords.forEach(rec => {
+        (rec.entries || []).forEach(en => {
+          if (en.status === 'Alpa') {
+            const name = (en.name || '').trim();
+            if (!name) return;
+            if (!map[name]) {
+              map[name] = { name, alpaCount: 0, lastDate: '', lastMentor: '' };
+            }
+            map[name].alpaCount += 1;
+            if (rec.date && rec.date >= map[name].lastDate) {
+              map[name].lastDate = rec.date;
+              map[name].lastMentor = rec.mentor || '-';
+            }
+          }
+        });
+      });
+
+      const alerts = Object.values(map)
+        .filter(item => item.alpaCount >= 2)
+        .sort((a, b) => b.alpaCount - a.alpaCount);
+
+      countEl.textContent = `${alerts.length} Peserta`;
+
+      if (!alerts.length) {
+        listEl.innerHTML = '<div class="col-span-full rounded-2xl border border-dashed border-cream-200 p-5 text-center text-xs text-gray-500">Alhamdulillah, saat ini belum ada peserta yang tercatat Alpa &ge; 2 kali.</div>';
+        return;
+      }
+
+      listEl.innerHTML = alerts.map(item => `
+        <div class="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm font-extrabold text-gray-900 truncate">${escapeHtml(item.name)}</h4>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-600 text-white shrink-0">Alpa ${item.alpaCount}x</span>
+          </div>
+          <div class="text-[11px] text-gray-600">
+            Mentor terakhir: <strong class="text-gray-800">${escapeHtml(item.lastMentor)}</strong>
+          </div>
+          <div class="text-[11px] text-gray-500">
+            Terakhir Alpa: <strong class="text-gray-700">${escapeHtml(item.lastDate || '-')}</strong>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAdminRecapTab() {
+      const statsEl = document.getElementById('adminRecapSummaryStats');
+      const tbody = document.getElementById('adminRecapTableBody');
+      if (!statsEl || !tbody) return;
+
+      const track = (document.getElementById('adminRecapFilterTrack')?.value || 'ALL');
+      const mentorQuery = (document.getElementById('adminRecapFilterMentor')?.value || '').toLowerCase().trim();
+      const start = (document.getElementById('adminRecapFilterStart')?.value || '');
+      const end = (document.getElementById('adminRecapFilterEnd')?.value || '');
+
+      const filtered = attendanceRecords.filter(rec => {
+        const matchTrack = track === 'ALL' || rec.track === track;
+        const matchMentor = !mentorQuery || (rec.mentor || '').toLowerCase().includes(mentorQuery);
+        const matchStart = !start || (rec.date && rec.date >= start);
+        const matchEnd = !end || (rec.date && rec.date <= end);
+        return matchTrack && matchMentor && matchStart && matchEnd;
+      });
+
+      const totalSessions = filtered.length;
+      const totals = { Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0 };
+      filtered.forEach(rec => {
+        (rec.entries || []).forEach(en => {
+          if (totals[en.status] !== undefined) totals[en.status] += 1;
+        });
+      });
+
+      statsEl.innerHTML = `
+        <div class="rounded-2xl bg-blue-50 border border-blue-200 p-3 text-center">
+          <div class="text-[11px] font-bold text-brand-dark">Total Sesi</div>
+          <div class="text-lg font-extrabold text-gray-900">${totalSessions}</div>
+        </div>
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-center">
+          <div class="text-[11px] font-bold text-emerald-800">Total Hadir</div>
+          <div class="text-lg font-extrabold text-emerald-900">${totals.Hadir}</div>
+        </div>
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-center">
+          <div class="text-[11px] font-bold text-amber-800">Izin / Sakit</div>
+          <div class="text-lg font-extrabold text-amber-900">${totals.Izin + totals.Sakit}</div>
+        </div>
+        <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3 text-center">
+          <div class="text-[11px] font-bold text-rose-800">Total Alpa</div>
+          <div class="text-lg font-extrabold text-rose-900">${totals.Alpa}</div>
+        </div>
+      `;
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-gray-500">Tidak ada data presensi yang cocok dengan filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(rec => {
+        const c = { Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0 };
+        (rec.entries || []).forEach(en => {
+          if (c[en.status] !== undefined) c[en.status] += 1;
+        });
+        return `
+          <tr class="hover:bg-cream-50">
+            <td class="p-3 whitespace-nowrap font-semibold text-gray-700">${escapeHtml(rec.date || '-')}</td>
+            <td class="p-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${rec.track === 'A1' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(rec.track || '-')}</span></td>
+            <td class="p-3 font-semibold text-gray-800">${escapeHtml(rec.mentor || '-')}</td>
+            <td class="p-3 text-gray-700 max-w-xs truncate">${escapeHtml(rec.moduleTitle || '-')}</td>
+            <td class="p-3 text-center whitespace-nowrap font-bold">
+              <span class="text-emerald-700">${c.Hadir}</span> /
+              <span class="text-blue-700">${c.Izin}</span> /
+              <span class="text-amber-700">${c.Sakit}</span> /
+              <span class="text-rose-700">${c.Alpa}</span>
+            </td>
+            <td class="p-3 text-gray-600">${rec.followUp ? escapeHtml(rec.followUp) : '<span class="text-gray-400">-</span>'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function printAdminRecapReport() {
+      const role = currentUser?.role || 'umum';
+      if (role !== 'admin') {
+        showToast('Fitur cetak laporan khusus akun Admin.');
+        return;
+      }
+      window.print();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function applyRoleUI() {
+      const role = currentUser?.role || 'umum';
+      const badge = document.getElementById('roleBadge');
+      if (badge) {
+        if (role === 'admin') {
+          badge.innerHTML = `<i class="fa-solid fa-shield-halved text-brand-blue"></i> Admin • ${escapeHtml(currentUser.name || 'Admin')}`;
+        } else if (role === 'mentor') {
+          badge.innerHTML = `<i class="fa-solid fa-chalkboard-user text-emerald-600"></i> Mentor • ${escapeHtml(currentUser.name || 'Mentor')}`;
+        } else {
+          badge.innerHTML = `<i class="fa-solid fa-user text-brand-blue"></i> Umum`;
+        }
+      }
+      const isStaff = role === 'admin' || role === 'mentor';
+      document.getElementById('btnAttendanceNav')?.classList.toggle('hidden', !isStaff);
+      document.getElementById('btnAdminNav')?.classList.toggle('hidden', role !== 'admin');
+      document.getElementById('btnLoginNav')?.classList.toggle('hidden', isStaff);
+      document.getElementById('btnLogoutNav')?.classList.toggle('hidden', !isStaff);
+      document.getElementById('heroAiBtn')?.classList.toggle('hidden', !isStaff);
+      document.getElementById('detailAiBtn')?.classList.toggle('hidden', !isStaff);
+      document.getElementById('aiFloatingBtn')?.classList.toggle('hidden', !isStaff);
+      document.getElementById('btnExportAttendanceCsv')?.classList.toggle('hidden', role !== 'admin');
+
+      renderCurriculumRoadmapViews();
+      if (role === 'admin') {
+        renderAdminModulesList();
+        renderAdminMentorsList();
+        renderAdminTopModules();
+        renderAdminMentorPerformance();
+        renderAdminCurriculumProgress();
+        renderAdminAttendanceAlerts();
+        renderAdminRecapTab();
+      }
+    }
+
+    // Init
+    resetModuleForm();
+    renderCategoryFilter();
+    renderModulesGrid();
+    renderSupportingPrograms();
+    applyRoleUI();
+    if (initSupabaseClient()) {
+      syncFromSupabase();
+    }
+  </script>
+</body>
+</html>
